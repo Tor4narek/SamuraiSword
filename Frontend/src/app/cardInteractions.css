@@ -1,0 +1,311 @@
+.geisha-picker {
+  min-height: 300px;
+}
+.geisha-zones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.geisha-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 32px 24px;
+  transition:
+    border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.geisha-zone:hover:not(:disabled),
+.geisha-zone:focus-visible {
+  border-color: var(--red);
+  background: #f53a310b;
+}
+.geisha-zone:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.geisha-zone > strong {
+  font: 32px/1.1 var(--display);
+}
+.geisha-zone > span {
+  font: 14px/1.5 var(--font-body);
+  color: var(--muted);
+}
+.geisha-zone .sword-card {
+  --card-width: 94px;
+  --card-height: 146px;
+  --title-size: 17px;
+  transform: rotate(-5deg);
+  margin-bottom: 8px;
+}
+.geisha-cards {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-height: 440px;
+  overflow: auto;
+  padding: 16px 4px;
+  animation: geisha-reveal 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.geisha-cards .card-select {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.geisha-cards .card-select > span {
+  font: 13px/1.4 var(--font-body);
+  color: var(--muted);
+}
+.geisha-cards .sword-card {
+  --card-width: 120px;
+  --card-height: 186px;
+  --title-size: 20px;
+}
+.geisha-cards .card-select:hover:not(:disabled),
+.geisha-cards .card-select:focus-visible,
+.geisha-cards .is-chosen {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 0 8px #f53a3155);
+}
+.geisha-picker__note {
+  font: 13px/1.7 var(--font-body);
+  color: var(--muted);
+  margin-top: 24px;
+}
+.geisha-picker > [role='status'] {
+  font: 14px/1.5 var(--font-body);
+  margin-top: 16px;
+}
+@keyframes geisha-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.board-piles--cards {
+  left: calc(50% - 385px);
+  top: 40%;
+  display: flex;
+  gap: 20px;
+  z-index: 4;
+  align-items: start;
+}
+.board-deck,
+.board-discard {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.board-deck > span,
+.board-discard > span {
+  font: 13px/1.3 var(--font-body);
+  white-space: nowrap;
+  text-shadow: 0 1px 5px #000;
+}
+.board-deck b,
+.board-discard b {
+  font-weight: 400;
+  color: var(--text);
+  margin-left: 6px;
+}
+.board-deck__cards,
+.board-discard__cards {
+  position: relative;
+  width: 76px;
+  height: 118px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+}
+.board-deck__cards .sword-card,
+.board-discard__cards .sword-card {
+  --card-width: 76px;
+  --card-height: 118px;
+  --title-size: 12px;
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 5px 12px #0008;
+}
+.board-deck__cards .sword-card:nth-child(1) {
+  transform: translate(-5px, 5px) rotate(-5deg);
+}
+.board-deck__cards .sword-card:nth-child(2) {
+  transform: translate(-2px, 2px) rotate(-2deg);
+}
+.board-deck__cards.is-empty,
+.board-discard__cards:has(> span) {
+  border: 1px solid #cfc6b244;
+  background: #11100f55;
+}
+.board-deck__cards > span,
+.board-discard__cards > span {
+  font: 12px var(--font-body);
+  color: var(--muted);
+}
+.board-piles--cards .sword-card__statistics {
+  display: none;
+}
+.board-piles--cards .sword-card__caption {
+  padding-bottom: 10px;
+}
+.is-dealing .board-deck__cards {
+  filter: drop-shadow(0 0 9px #f4ecdc44);
+}
+.deal-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  overflow: hidden;
+}
+.deal-flight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.deal-flight .sword-card {
+  --card-width: var(--flight-width);
+  --card-height: var(--flight-height);
+  box-shadow: 0 6px 16px #0008;
+}
+.deal-badge {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border: 1px solid #f4ecdc33;
+  border-radius: 8px;
+  background: #1c1b19ed;
+  color: #fff;
+  font: 13px/1.3 var(--font-body);
+  box-shadow: 0 4px 14px #0006;
+  white-space: nowrap;
+  animation: deal-badge 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.deal-announcement {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 89;
+  max-width: min(850px, 90vw);
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #1c1b19f2;
+  color: var(--text);
+  font: 13px/1.6 var(--font-body);
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 6px 24px #0007;
+}
+.deal-announcement:empty {
+  display: none;
+}
+@keyframes deal-badge {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (max-width: 650px) {
+  .geisha-zones {
+    gap: 12px;
+  }
+  .geisha-zone {
+    padding: 24px 12px;
+  }
+  .geisha-zone > strong {
+    font-size: 25px;
+  }
+  .geisha-zone .sword-card {
+    --card-width: 72px;
+    --card-height: 112px;
+  }
+  .geisha-cards {
+    gap: 14px;
+  }
+  .geisha-cards .sword-card {
+    --card-width: 98px;
+    --card-height: 152px;
+  }
+  .deal-announcement {
+    bottom: 125px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .geisha-cards,
+  .deal-badge {
+    animation: none;
+  }
+  .geisha-zone,
+  .geisha-cards .card-select {
+    transition: none;
+  }
+}
+:root[data-reduced-motion='true'] .geisha-cards,
+:root[data-reduced-motion='true'] .deal-badge {
+  animation: none;
+}
+:root[data-reduced-motion='true'] .geisha-zone,
+:root[data-reduced-motion='true'] .geisha-cards .card-select {
+  transition: none;
+}
+.board-seat__reason > span {
+  display: block;
+}
+.board-seat__harmless {
+  font-size: 12px;
+  color: #ff8a80;
+}
+.player-tableau__zero {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font: 12px/1.2 var(--font-body);
+  color: #ff8a80;
+}
+.player-tableau__zero > .game-icon {
+  --icon-size: 22px;
+  opacity: 0.65;
+}
+.card-discard-flight {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 91;
+  pointer-events: none;
+  transform-origin: top left;
+  will-change: transform;
+}
+.card-discard-flight > .sword-card {
+  --card-width: 100%;
+  --card-height: 100%;
+  --title-size: 15px;
+}
+.card-discard-flight .sword-card__statistics {
+  display: none;
+}
+.board-seat--harmless .player-tableau__resilience:has(.player-tableau__zero) {
+  opacity: 1;
+}
+.player-tableau__zero {
+  font-size: 14px;
+}

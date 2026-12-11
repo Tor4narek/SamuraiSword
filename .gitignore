@@ -1,0 +1,23 @@
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+.api-test-*.txt
+
+# Local IDE state and credentials
+.idea/
+.vs/
+**/appsettings.Development.json
+**/appsettings.Local.json
+.env
+.env.*
+!.env.example
+
+# Generated files
+**/node_modules/
+**/dist/
+**/tsconfig.tsbuildinfo
+__pycache__/
+*.py[cod]
+*.log

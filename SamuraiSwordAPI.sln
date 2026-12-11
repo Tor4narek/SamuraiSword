@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SamuraiSwordAPI", "SamuraiSwordAPI\SamuraiSwordAPI.csproj", "{C0F8C44C-8B8F-4B59-AE17-0F8A8ADAFAE0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Storage", "Storage\Storage.csproj", "{77825AE3-0C14-4DA4-B4E9-79F5D9B7333E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Services", "Services\Services.csproj", "{FA534D2B-065C-4632-BF5B-C8BCC3BC30B6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C0F8C44C-8B8F-4B59-AE17-0F8A8ADAFAE0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C0F8C44C-8B8F-4B59-AE17-0F8A8ADAFAE0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C0F8C44C-8B8F-4B59-AE17-0F8A8ADAFAE0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C0F8C44C-8B8F-4B59-AE17-0F8A8ADAFAE0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{77825AE3-0C14-4DA4-B4E9-79F5D9B7333E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{77825AE3-0C14-4DA4-B4E9-79F5D9B7333E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{77825AE3-0C14-4DA4-B4E9-79F5D9B7333E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{77825AE3-0C14-4DA4-B4E9-79F5D9B7333E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FA534D2B-065C-4632-BF5B-C8BCC3BC30B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FA534D2B-065C-4632-BF5B-C8BCC3BC30B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FA534D2B-065C-4632-BF5B-C8BCC3BC30B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FA534D2B-065C-4632-BF5B-C8BCC3BC30B6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

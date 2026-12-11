@@ -1,0 +1,595 @@
+.app-header {
+  height: 109px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 42px;
+  gap: 24px;
+}
+.app-header nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.app-header nav > a {
+  font: 32px/1 var(--display);
+  color: var(--text);
+  transition: color 0.22s var(--motion-out);
+}
+.app-header nav > a:hover {
+  color: var(--muted);
+}
+.app-page {
+  max-width: 1440px;
+  margin: auto;
+  padding: 32px 128px 64px;
+  min-height: calc(100dvh - 109px);
+}
+.app-page__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+.app-page h1 {
+  font: 64px/1.1 var(--display);
+  color: #fff;
+}
+.app-page h2 {
+  font: 48px/1.15 var(--display);
+  color: #fff;
+}
+.app-subtitle {
+  font: 16px/1.6 var(--font-body);
+  color: var(--muted);
+  margin: 16px 0 24px;
+}
+.app-section {
+  display: grid;
+  gap: 24px;
+  margin-top: 64px;
+}
+.app-section h2 {
+  margin-bottom: 4px;
+}
+.app-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+.app-message {
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font: 14px/1.5 var(--font-body);
+  margin: 12px 0;
+}
+.app-message--error {
+  border-color: var(--red);
+}
+.app-failure {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.app-create {
+  max-width: 520px;
+  margin: 48px auto;
+  display: grid;
+  gap: 24px;
+}
+.app-create p {
+  font: 14px/1.6 var(--font-body);
+}
+.auth-page {
+  min-height: 100dvh;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 100px 24px 64px;
+}
+.auth-page > .brand {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.auth-panel {
+  width: 363px;
+  max-width: 100%;
+  display: grid;
+  gap: 32px;
+}
+.auth-panel h1 {
+  font: 64px/1 var(--display);
+  color: #fff;
+}
+.auth-form {
+  display: grid;
+  gap: 16px;
+}
+.auth-form > .button {
+  justify-self: center;
+  margin-top: 16px;
+}
+.auth-password {
+  position: relative;
+}
+.auth-password .input {
+  padding-right: 50px;
+}
+.auth-password > .icon-button {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+}
+.auth-switch {
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font: 16px/1.5 var(--font-body);
+  text-align: center;
+}
+.app-page .join-code-form {
+  max-width: 640px;
+  margin-top: 24px;
+}
+.app-page .game-card__name {
+  min-width: 0;
+}
+.app-page .game-card__name span {
+  overflow-wrap: anywhere;
+}
+.app-page .game-card {
+  margin: 0;
+}
+.app-page .game-card__name h4 {
+  font-size: 32px;
+}
+.app-page .lobby-roster {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.app-page .lobby-seat {
+  height: 102px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 16px;
+  gap: 8px;
+}
+.app-page .lobby-seat__avatar,
+.app-page .lobby-seat__host,
+.app-page .lobby-seat > .badge {
+  display: none;
+}
+.app-page .lobby-seat__identity strong {
+  font: 28px/1.1 var(--display);
+}
+.app-page .lobby-seat__identity span {
+  font-size: 12px;
+}
+.app-page .lobby-seat--empty {
+  background: transparent;
+  border-style: solid;
+}
+.app-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 48px 64px;
+  background: var(--surface);
+  border-radius: 16px;
+  margin: 64px 0 32px;
+}
+.app-start p {
+  font: 14px/1.6 var(--font-body);
+  margin-top: 16px;
+}
+.app-start > .button {
+  flex: none;
+}
+.profile-fields {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 24px;
+  max-width: 700px;
+  margin-top: 48px;
+  font: 16px/1.5 var(--font-body);
+}
+.profile-fields dt {
+  color: var(--muted);
+}
+.profile-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.result-hero {
+  text-align: center;
+  margin: 40px 0;
+}
+.result-hero > span,
+.result-hero p {
+  font: 16px/1.5 var(--font-body);
+  color: var(--muted);
+}
+.result-hero h2 {
+  margin: 24px;
+}
+.team-scores {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.team-scores > div {
+  flex: 1;
+  text-align: center;
+}
+.team-scores h3 {
+  font: 24px/1.2 var(--display);
+}
+.team-scores strong {
+  display: block;
+  font: 40px/1.3 var(--font-body);
+  margin-top: 16px;
+}
+.app-table-wrap {
+  overflow: auto;
+  margin-top: 40px;
+}
+.app-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 15px/1.5 var(--font-body);
+  text-align: left;
+}
+.app-table caption {
+  font: 16px/1.5 var(--font-body);
+  text-align: left;
+  margin: 16px 0;
+}
+.app-table th,
+.app-table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.app-table th {
+  color: var(--muted);
+  font-weight: 400;
+}
+.rules-copy {
+  white-space: pre-wrap;
+  font: 16px/1.7 var(--font-body);
+  max-width: 850px;
+  margin: 32px auto 64px;
+}
+.live-game {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.live-game__top {
+  min-height: 58px;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--panel);
+  font: 13px/1.4 var(--font-body);
+}
+.live-game__top > a,
+.live-game__top > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.live-board-viewport {
+  height: auto !important;
+  min-height: 0;
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  scroll-padding-bottom: 0;
+}
+.live-command-bar {
+  position: relative;
+  flex: none;
+  min-height: 72px;
+}
+.live-command-bar > span {
+  max-width: 55%;
+}
+.live-command-bar > div {
+  align-items: center;
+}
+.game-countdown {
+  font: 18px/1 var(--font-body);
+  white-space: nowrap;
+  min-width: 80px;
+}
+.game-countdown.is-urgent {
+  color: var(--red);
+}
+.connection-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--red);
+  padding: 8px 24px;
+  font: 13px/1.5 var(--font-body);
+}
+.board-seat--active .board-seat__name {
+  color: #ff8a80;
+}
+.board-seat--active .board-seat__select {
+  box-shadow: 0 -2px 0 #f53a3166;
+}
+.board-seat--harmless .player-tableau__resilience {
+  opacity: 0.5;
+}
+.board-piles {
+  position: absolute;
+  left: 31%;
+  top: 46%;
+  display: grid;
+  gap: 10px;
+  font: 16px/1.2 var(--font-body);
+  color: var(--muted);
+  text-shadow: 0 1px 4px #000;
+}
+.board-phase {
+  font: 16px/1.2 var(--font-body);
+  color: var(--muted);
+}
+.game-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  font: 14px/1.5 var(--font-body);
+}
+.game-log li {
+  display: flex;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+.game-log time {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.target-board[data-player-count='4'] .board-seat--0 {
+  top: 12%;
+  left: 12%;
+}
+.target-board[data-player-count='4'] .board-seat--2 {
+  top: 12%;
+  right: 12%;
+}
+.target-board[data-player-count='5'] .board-seat--0 {
+  top: 22%;
+  left: 9%;
+}
+.target-board[data-player-count='5'] .board-seat--1 {
+  top: 3%;
+  left: calc(37% - 92px);
+}
+.target-board[data-player-count='5'] .board-seat--2 {
+  top: 3%;
+  right: calc(37% - 92px);
+}
+.target-board[data-player-count='5'] .board-seat--3 {
+  top: 22%;
+  right: 9%;
+}
+.target-board[data-player-count='7'] .board-seat--0 {
+  left: 8%;
+  top: 10%;
+}
+.target-board[data-player-count='7'] .board-seat--1 {
+  left: calc(35% - 92px);
+  top: 3%;
+}
+.target-board[data-player-count='7'] .board-seat--2 {
+  right: calc(35% - 92px);
+  top: 3%;
+}
+.target-board[data-player-count='7'] .board-seat--3 {
+  right: 8%;
+  top: 10%;
+}
+.target-board[data-player-count='7'] .board-seat--4 {
+  left: auto;
+  right: 8%;
+  top: 41%;
+}
+.target-board[data-player-count='7'] .board-seat--5 {
+  left: 8%;
+  top: 41%;
+}
+@media (max-width: 1200px) {
+  .app-page {
+    padding: 32px 64px 64px;
+  }
+  .app-header {
+    padding-right: 24px;
+  }
+  .app-header nav {
+    gap: 20px;
+  }
+  .app-header nav > a {
+    font-size: 26px;
+  }
+  .app-page .lobby-roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .app-start {
+    padding: 32px;
+  }
+  .live-command-bar {
+    gap: 16px;
+    padding: 12px 16px;
+  }
+  .live-command-bar > span {
+    font-size: 12px;
+    max-width: 48%;
+  }
+  .live-command-bar .button {
+    font-size: 15px;
+  }
+}
+@media (max-width: 760px) {
+  .app-page {
+    padding: 24px;
+  }
+  .app-header {
+    height: auto;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 0 20px 16px;
+  }
+  .app-header nav {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .app-header nav > a {
+    font-size: 22px;
+  }
+  .app-page h1 {
+    font-size: 48px;
+  }
+  .app-page h2 {
+    font-size: 36px;
+  }
+  .app-page .lobby-roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app-start {
+    flex-direction: column;
+    align-items: start;
+  }
+  .profile-fields {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .live-game__top > span {
+    font-size: 11px;
+  }
+  .live-command-bar {
+    flex-wrap: wrap;
+  }
+  .live-command-bar > span {
+    max-width: 100%;
+  }
+  .live-command-bar > div {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+.board-piles > .sword-card--hand {
+  --card-width: 64px;
+  --card-height: 100px;
+  --title-size: 10px;
+}
+.board-piles > .sword-card .sword-card__caption {
+  padding-bottom: 10px;
+}
+.board-piles > .sword-card .sword-card__statistics {
+  display: none;
+}
+
+.dialog:has(.create-game-form) {
+  width: 421px;
+}
+.dialog:has(.create-game-form) .dialog__header {
+  padding: 48px 32px 0;
+}
+.dialog:has(.create-game-form) .dialog__body {
+  padding: 40px 32px 48px;
+}
+.dialog .create-game-form {
+  width: 100%;
+  min-height: 280px;
+  padding: 0;
+  gap: 40px;
+}
+.dialog .create-game-form__actions {
+  gap: 12px;
+}
+.dialog .create-game-form__actions .button {
+  padding: 14px 20px;
+}
+
+.app-page > .invite-row {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  max-width: 540px;
+  align-items: flex-end;
+}
+.app-page > .invite-row > div {
+  flex: 1;
+}
+.app-page > .invite-row strong {
+  display: block;
+  height: 54px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font: 16px/20px var(--font-body);
+}
+.app-page .lobby-seat--empty .lobby-seat__identity strong {
+  font-size: 24px;
+}
+.dialog-overlay:has(.create-game-form) {
+  background: #000c;
+  backdrop-filter: blur(4.7px);
+}
+
+/* Separate lower opponents' counters from the player's hand at both desktop sizes. */
+.target-board[data-player-count='6'] .board-seat--3,
+.target-board[data-player-count='6'] .board-seat--4 {
+  top: 43%;
+}
+.target-board[data-player-count='7'] .board-seat--4,
+.target-board[data-player-count='7'] .board-seat--5 {
+  top: 43%;
+}
+.live-game .board-own-hand {
+  bottom: 12px;
+}
+
+.component-catalog > section {
+  display: grid;
+  gap: 24px;
+  margin: 32px 0;
+}
+.component-catalog .field {
+  max-width: 420px;
+}
+.rules-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 32px 0;
+  font: 15px/1.5 var(--font-body);
+}
+.rules-copy section {
+  scroll-margin-top: 24px;
+  margin-bottom: 48px;
+}
+.rules-copy h2 {
+  white-space: normal;
+  font: 32px/1.3 var(--display);
+  margin: 0 0 24px;
+}

@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: samurai-sword-postgres
+    environment:
+      POSTGRES_DB: samurai_sword
+      POSTGRES_USER: samurai
+      POSTGRES_PASSWORD: samurai
+    ports:
+      - "5547:5432"
+    volumes:
+      - samurai_postgres_data:/var/lib/postgresql/data
+      - ./docker-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U samurai -d samurai_sword"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrations:
+    build:
+      context: .
+      dockerfile: Dockerfile.migrations
+    environment:
+      SAMURAI_DB_CONNECTION: Host=postgres;Port=5432;Database=samurai_sword;Username=samurai;Password=samurai
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      SAMURAI_APP_DB_CONNECTION: Host=postgres;Port=5432;Database=samurai_sword;Username=samurai_app;Password=samurai_app
+      Jwt__Key: ${SAMURAI_JWT_KEY:-local-development-only-samurai-sword-key-change-before-deploy}
+      GameTimers__ActionSeconds: ${SAMURAI_ACTION_SECONDS:-60}
+      GameTimers__ReactionSeconds: ${SAMURAI_REACTION_SECONDS:-20}
+    ports:
+      - "8089:8080"
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8088:80"
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  samurai_postgres_data:
+
+

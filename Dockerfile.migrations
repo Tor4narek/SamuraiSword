@@ -1,0 +1,16 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0
+WORKDIR /src
+
+COPY dotnet-tools.json ./
+RUN dotnet tool restore
+
+COPY SamuraiSwordAPI.sln ./
+COPY Storage/Storage.csproj Storage/
+COPY SamuraiSwordAPI/SamuraiSwordAPI.csproj SamuraiSwordAPI/
+RUN dotnet restore Storage/Storage.csproj
+
+COPY . .
+RUN dotnet build Storage/Storage.csproj --configuration Release --no-restore
+
+ENTRYPOINT ["dotnet", "tool", "run", "dotnet-ef", "database", "update", "--project", "Storage/Storage.csproj", "--startup-project", "Storage/Storage.csproj", "--configuration", "Release", "--no-build"]
+

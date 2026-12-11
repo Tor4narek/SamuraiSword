@@ -1,0 +1,18 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY SamuraiSwordAPI.sln ./
+COPY Storage/Storage.csproj Storage/
+COPY Services/Services.csproj Services/
+COPY SamuraiSwordAPI/SamuraiSwordAPI.csproj SamuraiSwordAPI/
+RUN dotnet restore SamuraiSwordAPI/SamuraiSwordAPI.csproj
+COPY Storage/ Storage/
+COPY Services/ Services/
+COPY SamuraiSwordAPI/ SamuraiSwordAPI/
+RUN dotnet publish SamuraiSwordAPI/SamuraiSwordAPI.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app/publish ./
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "SamuraiSwordAPI.dll"]

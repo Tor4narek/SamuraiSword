@@ -1,0 +1,1779 @@
+/* Card Template: 155:2869 / 2908 / 2935 / 2970 / 3109. Sizes are outer border-box dimensions. */
+.sword-card {
+  --card-width: 168px;
+  --card-height: 260px;
+  --card-frame: 5px;
+  --card-color: #fff;
+  --title-size: 24px;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: var(--card-width);
+  height: var(--card-height);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+  color: #fff;
+}
+.sword-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--card-frame) solid var(--card-color);
+  border-radius: inherit;
+  z-index: 5;
+  pointer-events: none;
+}
+.sword-card--seat {
+  --card-width: 124px;
+  --card-height: 192px;
+  --title-size: 16px;
+}
+.sword-card--hand {
+  --card-width: 116px;
+  --card-height: 180px;
+  --title-size: 16px;
+}
+.sword-card--weapon {
+  --card-color: #f53a31;
+}
+.sword-card--property {
+  --card-color: #6a92bd;
+}
+.sword-card--action {
+  --card-color: #edc04f;
+}
+.sword-card--role {
+  --card-color: #000;
+  --card-frame: 6px;
+}
+.sword-card--character {
+  --card-color: #fff;
+}
+.sword-card--seat.sword-card--property,
+.sword-card--seat.sword-card--character {
+  --title-size: 14px;
+}
+.sword-card__art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.sword-card__art > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+.sword-card__art--contain > img {
+  object-fit: contain;
+}
+.sword-card__art--role {
+  top: 6px;
+  bottom: 6px;
+}
+.sword-card__art--role > img {
+  left: -0.23%;
+  top: -37.65%;
+  width: 100%;
+  height: 200.98%;
+  object-fit: fill;
+}
+.sword-card__art--focus {
+  bottom: 4px;
+}
+.sword-card__art--focus > img {
+  left: -8.33%;
+  top: -50.75%;
+  width: 113.75%;
+  height: 211.03%;
+  object-fit: fill;
+}
+.sword-card__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  background: linear-gradient(180.605deg, rgba(0, 0, 0, 0) 12.386%, rgba(0, 0, 0, 0.7) 98.896%);
+  backdrop-filter: blur(3px);
+}
+.sword-card__caption strong {
+  width: 100%;
+  font: 400 var(--title-size)/12px var(--display);
+  text-align: center;
+  overflow-wrap: normal;
+}
+.sword-card--preview .sword-card__caption {
+  height: 60px;
+}
+.sword-card--role .sword-card__caption {
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  bottom: auto;
+  height: 43px;
+  background: linear-gradient(#000b 55.833%, transparent);
+  backdrop-filter: none;
+}
+.sword-card--role.sword-card--preview .sword-card__caption {
+  height: 60px;
+}
+.sword-card__statistics {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 32px;
+}
+.sword-card--preview .sword-card__statistics {
+  width: 36px;
+}
+.sword-card__statistics .game-icon {
+  --icon-size: 32px;
+}
+.sword-card--preview .sword-card__statistics .game-icon {
+  --icon-size: 36px;
+}
+.game-icon {
+  --icon-size: 25px;
+  display: inline-block;
+  position: relative;
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  vertical-align: middle;
+}
+.game-icon > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  max-width: none;
+}
+.game-icon__value {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font:
+    800 calc(var(--icon-size) * 0.64)/1 Arial,
+    sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: #000;
+}
+.game-icon--range .game-icon__value,
+.game-icon--damage .game-icon__value {
+  color: #fff;
+  -webkit-text-stroke: 1px #16120f;
+  paint-order: stroke fill;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000;
+}
+.game-icon--honor {
+  --icon-size: 24px;
+}
+.game-icon--damage .game-icon__value {
+  padding: 0;
+}
+.game-icon--extra-weapon .game-icon__value {
+  inset: 26% 7% 22% 35%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: calc(var(--icon-size) * 0.38);
+  color: #fff;
+  -webkit-text-stroke: 0.6px #16120f;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 2px #000;
+  transform: rotate(9deg);
+}
+.game-icon--extra-weapon .game-icon__plus {
+  font-size: 0.9em;
+}
+.game-icon--extra-card .game-icon__value {
+  inset: 32% 20% 28%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: calc(var(--icon-size) * 0.42);
+}
+.game-icon--extra-card .game-icon__plus {
+  font-size: 0.9em;
+}
+.game-icon--recover .game-icon__value {
+  inset: 39% 35% 29%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f4ecdc;
+}
+.game-icon--recover .game-icon__plus {
+  font-size: calc(var(--icon-size) * 0.29);
+  font-weight: 800;
+}
+.sword-card--back {
+  --card-color: #000;
+  background: #131b21;
+}
+.sword-card__pattern {
+  position: absolute;
+  left: 1.2%;
+  top: 1.54%;
+  width: 96%;
+  height: 97%;
+  opacity: 0.23;
+  object-fit: fill;
+}
+.sword-card__logo {
+  position: absolute;
+  left: 9%;
+  top: 28%;
+  width: 82%;
+  height: 46%;
+}
+.sword-card__logo > img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 56%;
+  height: 79%;
+  object-fit: contain;
+  transform: rotate(-53.64deg);
+}
+.sword-card__logo > span {
+  position: absolute;
+  left: 32.8%;
+  top: 37.5%;
+  font: 400 calc(var(--card-width) * 0.1432)/0.7 var(--display);
+  color: #f5f0e5;
+  white-space: nowrap;
+}
+.card-frame {
+  display: inline-flex;
+  flex: none;
+  width: max-content;
+  line-height: 0;
+}
+.card-select {
+  padding: 0;
+  margin: 0;
+  position: relative;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  line-height: 0;
+  flex: none;
+  transition: transform 0.24s var(--motion-out);
+  isolation: isolate;
+}
+.card-select:hover:not(:disabled) {
+  transform: translateY(-8px);
+  z-index: 6;
+}
+.card-select.is-selected {
+  transform: translateY(-12px);
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+  z-index: 6;
+}
+.card-select:disabled {
+  opacity: 0.45;
+}
+.hand-fan {
+  width: 100%;
+  display: flex;
+  align-items: end;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 20px 12px 16px;
+  min-height: 216px;
+}
+.hand-fan > .card-select {
+  margin-right: -70px;
+}
+.hand-fan > .card-select:last-child {
+  margin-right: 0;
+}
+.hand-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.property-stack {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+}
+.property-stack__group {
+  position: relative;
+}
+.card-count-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 6;
+  border-radius: 8px;
+  padding: 4px 6px;
+  background: var(--panel);
+  font: 13px var(--font-body);
+  line-height: 1;
+}
+.card-preview {
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+.card-preview > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.card-preview header button {
+  background: none;
+  border: 0;
+}
+.game-seat {
+  width: 280px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  position: relative;
+}
+.game-seat__cards {
+  display: flex;
+  align-items: start;
+  height: 192px;
+}
+.game-seat__cards > .card-frame {
+  margin-right: calc(var(--tableau-step, 44px) - 124px);
+}
+.game-seat__cards > .card-frame:last-child {
+  margin-right: 0;
+}
+.game-seat__body {
+  display: grid;
+  gap: 8px;
+}
+.player-nameplate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  gap: 8px;
+}
+.game-seat__character {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.character-ability {
+  font-size: 13px;
+}
+.character-ability summary {
+  cursor: pointer;
+}
+.character-ability p {
+  padding: 8px 0;
+  line-height: 1.4;
+}
+.game-seat__stats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.player-token {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+.player-token b {
+  font-weight: 400;
+}
+.player-token small {
+  color: var(--muted);
+}
+.game-seat__hand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+.game-seat__decision,
+.game-seat__target {
+  color: var(--red);
+  font-size: 13px;
+}
+.game-seat__target-button {
+  justify-self: start;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.game-seat--active .player-nameplate strong {
+  color: var(--red);
+}
+.card-size-comparison {
+  display: flex;
+  align-items: start;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+.card-size-comparison > div {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  font-size: 13px;
+}
+.game-icons-catalog {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.game-icons-catalog > div {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  font-size: 13px;
+}
+.sample--card .sample__content {
+  justify-content: center;
+}
+.card-reference-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.card-reference-grid .sample--wide {
+  grid-column: 1/-1;
+}
+@media (max-width: 850px) {
+  .card-reference-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .card-reference-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.game-icon--range {
+  border-radius: 50%;
+  backdrop-filter: blur(4.076px);
+}
+.game-icon > img.game-icon__cross {
+  position: absolute;
+  object-fit: fill;
+  pointer-events: none;
+}
+.game-icon > img.game-icon__cross--horizontal {
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 0.3px;
+}
+.game-icon > img.game-icon__cross--vertical {
+  left: 50%;
+  top: 0;
+  height: 100%;
+  width: 0.3px;
+}
+.game-icon--range .game-icon__value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: calc(var(--icon-size) * 0.63);
+  padding: 0;
+}
+.game-icon__plus {
+  font-family: Arial, sans-serif;
+  font-size: calc(var(--icon-size) * 0.44);
+  font-weight: 700;
+  margin-top: 0;
+}
+@font-face {
+  font-family: MostWazted;
+  src: url('/fonts/most-wazted.otf');
+}
+.game-icon > img.game-icon__shine {
+  position: absolute;
+  object-fit: fill;
+  pointer-events: none;
+}
+.game-icon > img.game-icon__shine--left {
+  left: 5.57%;
+  top: 5.25%;
+  width: 21.82%;
+  height: 24.91%;
+}
+.game-icon > img.game-icon__shine--right {
+  left: 65.73%;
+  top: -2.98%;
+  width: 19.46%;
+  height: 21.87%;
+}
+.game-icon--resilience {
+  height: calc(var(--icon-size) * 0.9093);
+}
+.game-icon--resilience .game-icon__value {
+  font-size: calc(var(--icon-size) * 0.56);
+  padding: 0 0 calc(var(--icon-size) * 0.07);
+}
+/* The source illustration stays complete; its own blurred colours fill the remaining area. */
+.sword-card {
+  background: #211c1b;
+}
+.sword-card__art {
+  inset: var(--card-frame);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #211c1b;
+}
+.sword-card__art > img.sword-card__background {
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  object-fit: cover;
+  filter: blur(8px);
+  opacity: 0.88;
+}
+.sword-card__art > img.sword-card__foreground {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  mask-image:
+    linear-gradient(to right, transparent, #000 2%, #000 98%, transparent),
+    linear-gradient(to bottom, transparent, #000 1%, #000 99%, transparent);
+  mask-composite: intersect;
+}
+.sword-card__blur {
+  position: absolute;
+  inset: 35% 0 0;
+  z-index: 1;
+  backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 85%);
+  pointer-events: none;
+}
+.sword-card__caption {
+  height: 38%;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.16) 24%, rgba(0, 0, 0, 0.76));
+  backdrop-filter: none;
+  align-items: flex-end;
+  padding: 0 8px 20px;
+}
+.sword-card__caption strong {
+  font-size: var(--title-size);
+  line-height: 1.05;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.sword-card--preview .sword-card__caption {
+  height: 38%;
+}
+.sword-card--role .sword-card__blur {
+  display: none;
+}
+.sword-card--role .sword-card__caption {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26%;
+  background: linear-gradient(#000b, transparent);
+  align-items: flex-start;
+  padding: 17px 8px 0;
+}
+.sword-card--seat.sword-card--role .sword-card__caption,
+.sword-card--hand.sword-card--role .sword-card__caption {
+  padding-top: 14px;
+}
+.sword-card--role.sword-card--preview .sword-card__caption {
+  height: 26%;
+}
+.sword-card--hand .sword-card__caption,
+.sword-card--seat .sword-card__caption {
+  padding-bottom: 17px;
+}
+.game-icon--extra-weapon,
+.game-icon--recover {
+  --icon-size: 32px;
+}
+.sword-card__statistics .game-icon--extra-weapon,
+.sword-card__statistics .game-icon--recover {
+  --icon-size: 32px;
+}
+.game-icons-catalog .game-icon {
+  --icon-size: 32px;
+}
+.catalog-section {
+  margin-bottom: 64px;
+  scroll-margin-top: 24px;
+}
+.catalog-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  justify-content: space-between;
+  margin: 24px 0;
+}
+.catalog-base-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.catalog-base-toggle input {
+  accent-color: var(--red);
+  width: 18px;
+  height: 18px;
+}
+.catalog-categories {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.catalog-categories button {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.catalog-categories button[aria-pressed='true'] {
+  border-color: var(--red);
+  color: var(--text);
+}
+.catalog-categories button span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.catalog-count {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 24px 0;
+}
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 32px 24px;
+  align-items: start;
+}
+.catalog-item {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  min-width: 0;
+}
+.catalog-extra {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+.catalog-item .card-select {
+  transition: transform 0.24s var(--motion-out);
+}
+.card-details {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.card-details > div {
+  display: grid;
+  gap: 16px;
+}
+.card-details h3 {
+  font: 28px/1.2 var(--display);
+}
+.card-details p {
+  font: 16px/1.6 var(--font-body);
+}
+/* Full illustration and adaptive titles are shared by hand, board and catalogue cards. */
+.sword-card--long-title {
+  --title-size: 17px;
+}
+.sword-card--seat.sword-card--long-title,
+.sword-card--hand.sword-card--long-title {
+  --title-size: 12px;
+}
+.sword-card__caption strong {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+.dialog__footer {
+  bottom: 0;
+}
+.board-demo {
+  margin-bottom: 64px;
+  scroll-margin-top: 24px;
+}
+.board-demo--standalone {
+  margin: 0;
+}
+.target-board-viewport {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  max-height: 1040px;
+}
+.board-demo--standalone .target-board-viewport {
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+.target-board {
+  position: relative;
+  width: 100%;
+  min-width: 1024px;
+  min-height: 960px;
+  height: calc(100dvh - 2px);
+  isolation: isolate;
+  overflow: hidden;
+  background: #11100f;
+}
+.target-board__background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -3;
+}
+.target-board__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at center, transparent 20%, #000b 100%),
+    linear-gradient(#0008, transparent 25%, transparent 75%, #0009);
+}
+.target-board__header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 109px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  gap: 24px;
+  background: linear-gradient(#0008, transparent);
+  font-size: 14px;
+}
+.target-board__outline {
+  position: absolute;
+  left: 31%;
+  top: 21%;
+  width: 38%;
+  height: 61%;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.board-seat {
+  position: absolute;
+  width: 184px;
+  z-index: 2;
+}
+.board-seat--0 {
+  left: 9.4%;
+  top: 23%;
+}
+.board-seat--1 {
+  left: calc(50% - 92px);
+  top: 12%;
+}
+.board-seat--2 {
+  right: 9.4%;
+  top: 23%;
+}
+.board-seat--3 {
+  right: 9.4%;
+  top: 55%;
+}
+.board-seat--4 {
+  left: 9.4%;
+  top: 55%;
+}
+.board-seat--self {
+  left: calc(50% - 92px);
+  bottom: 283px;
+}
+.board-seat__select {
+  width: 100%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  cursor: default;
+}
+.board-seat__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 16px;
+  text-shadow: 0 1px 6px #000;
+  background: #11100fbd;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+.board-seat__name small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.board-seat__cards {
+  display: flex;
+  height: 192px;
+  pointer-events: none;
+}
+.board-seat__cards > .sword-card {
+  margin-right: -64px;
+}
+.board-seat__tokens {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 6px 8px;
+  background: #11100fbd;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.board-seat__tokens > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.board-seat__tokens .game-icon {
+  --icon-size: 20px;
+}
+.board-seat__reason {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 6px;
+  padding: 4px 8px;
+  color: var(--text);
+  background: #11100fe0;
+  border-radius: 6px;
+}
+.board-seat--available .board-seat__select {
+  outline: 2px solid #cfc6b2a0;
+  outline-offset: 4px;
+  cursor: pointer;
+}
+.board-seat--available .board-seat__select:hover {
+  outline-color: var(--red);
+  background: #f53a3112;
+}
+.board-seat--selected .board-seat__select {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+.board-seat--selected .board-seat__name {
+  background: var(--red);
+}
+.board-seat--unavailable:not(.board-seat--self) .board-seat__cards {
+  filter: saturate(0.4);
+  opacity: 0.55;
+}
+.board-seat--unavailable .board-seat__reason {
+  color: var(--muted);
+}
+.board-action-hint {
+  position: absolute;
+  top: 42%;
+  left: calc(50% - 145px);
+  width: 290px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #1c1b19ef;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+}
+.board-action-hint > span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.board-action-hint strong {
+  font: 28px/1.1 var(--display);
+}
+.board-action-hint p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.board-own-hand {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  align-items: end;
+}
+.board-command-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 24px;
+  background: #11100ff0;
+  border-top: 1px solid var(--border);
+  z-index: 8;
+}
+.board-command-bar > span {
+  font-size: 14px;
+  line-height: 1.45;
+  max-width: 65%;
+}
+.board-command-bar > div {
+  display: flex;
+  gap: 12px;
+  flex: none;
+}
+.board-command-bar .button {
+  min-height: 44px;
+  font-size: 18px;
+  padding: 12px 20px;
+}
+.board-demo--standalone .target-board {
+  min-width: 1024px;
+}
+.board-demo--standalone .board-demo__title {
+  padding: 24px;
+}
+.board-seat--self .board-seat__cards {
+  display: none;
+}
+.board-seat--self {
+  bottom: 283px;
+}
+.board-action-hint {
+  top: 46%;
+  padding: 16px;
+  gap: 8px;
+}
+.target-board__vignette {
+  background:
+    radial-gradient(ellipse at center, #0002 20%, #000b 100%),
+    linear-gradient(#0008, #0002 25%, #0002 75%, #0009);
+}
+.board-demo--standalone .board-command-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+.board-demo--standalone .target-board-viewport {
+  scroll-padding-bottom: 80px;
+}
+/* Figma art direction: full-bleed source crops, no duplicated blurred side panels. */
+.sword-card__art {
+  inset: 0;
+  display: block;
+}
+.sword-card__art > img.sword-card__foreground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: var(--art-position, 50% 50%);
+  transform: scale(var(--art-scale, 1));
+  mask-image: none;
+}
+.sword-card__background {
+  display: none;
+}
+.sword-card__blur {
+  inset: 52% 0 0;
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(transparent, #000);
+}
+.player-tableau {
+  width: 184px;
+}
+.player-tableau__cards {
+  display: flex;
+  height: 192px;
+  position: relative;
+}
+.player-tableau__cards > .tableau-card {
+  flex: none;
+  margin-right: calc(var(--tableau-step, 31px) - 124px);
+}
+.player-tableau__cards > .tableau-card:last-child {
+  margin-right: 0;
+}
+.player-tableau__honor,
+.player-tableau__resilience {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 5px;
+  min-height: 20px;
+}
+.player-tableau__honor .game-icon {
+  --icon-size: 24px;
+}
+.player-tableau__resilience .game-icon {
+  --icon-size: 20px;
+}
+.player-tableau--self {
+  width: 257px;
+}
+.player-tableau--self .player-tableau__cards > .tableau-card {
+  margin-right: calc(var(--tableau-step, 44px) - 124px);
+}
+.player-tableau--self .player-tableau__cards > .tableau-card:last-child {
+  margin-right: 0;
+}
+.player-tableau--self .player-tableau__honor,
+.player-tableau--self .player-tableau__resilience {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-right: 12px;
+}
+.game-seat {
+  width: 257px;
+}
+.game-seat__body {
+  gap: 5px;
+}
+.game-seat__character {
+  font-size: 12px;
+}
+.game-seat .player-nameplate {
+  font-size: 14px;
+}
+.game-seat .character-ability {
+  font-size: 12px;
+}
+.target-board {
+  height: 1080px;
+  min-height: 1080px;
+}
+.board-demo--standalone .target-board-viewport {
+  height: calc(100dvh - 60px);
+}
+.table-demo-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.table-demo-toolbar .button {
+  font-family: var(--font-body);
+  font-size: 12px;
+  min-height: 34px;
+  padding: 8px 12px;
+}
+.board-seat__select {
+  border: 0;
+  gap: 6px;
+}
+.board-seat__name {
+  background: transparent;
+  text-shadow: 0 2px 6px #000;
+  padding: 0;
+  font-size: 14px;
+}
+.board-seat__reason {
+  background: transparent;
+  text-shadow: 0 2px 5px #000;
+  padding: 2px 0;
+  font-size: 12px;
+}
+.board-seat--0 {
+  top: 22%;
+  left: 9.4%;
+}
+.board-seat--1 {
+  top: 10%;
+  left: calc(50% - 92px);
+}
+.board-seat--2 {
+  top: 22%;
+  right: 9.4%;
+}
+.board-seat--3 {
+  top: 52%;
+  right: 9.4%;
+}
+.board-seat--4 {
+  top: 52%;
+  left: 9.4%;
+}
+.board-seat--self {
+  width: 257px;
+  left: calc(50% - 128px);
+  bottom: 240px;
+}
+.board-seat--self .player-tableau__cards {
+  display: flex;
+}
+.board-seat--available .board-seat__select {
+  outline: 1px solid #cfc6b288;
+  outline-offset: 8px;
+}
+.board-seat--selected .board-seat__select {
+  outline: 2px solid var(--red);
+  outline-offset: 8px;
+}
+.board-seat--selected .board-seat__name {
+  background: transparent;
+  color: #ff8a80;
+}
+.board-seat--unavailable .player-tableau {
+  opacity: 0.6;
+}
+.board-own-hand {
+  gap: 0;
+  bottom: 72px;
+  padding: 16px 8px 8px;
+  width: auto;
+  max-width: 92%;
+  overflow: visible;
+}
+.board-own-hand > .card-select {
+  margin-right: -60px;
+  cursor: grab;
+}
+.board-own-hand > .card-select:last-child {
+  margin-right: 0;
+}
+.board-own-hand > .card-select:active {
+  cursor: grabbing;
+}
+.board-own-hand .is-ineligible {
+  opacity: 0.4;
+}
+.board-command-bar {
+  min-height: 64px;
+}
+.board-command-bar > span {
+  max-width: 56%;
+  font-size: 13px;
+}
+.board-command-bar .button {
+  font-size: 16px;
+  padding: 12px 16px;
+}
+.table-center {
+  position: absolute;
+  left: calc(50% - 170px);
+  top: 37%;
+  width: 340px;
+  min-height: 225px;
+  padding: 12px;
+  border: 1px dashed #cfc6b255;
+  border-radius: 16px;
+  background: #11100f66;
+  z-index: 5;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.table-center.is-dragging {
+  border-color: var(--text);
+}
+.table-center.is-over {
+  border: 2px solid var(--red);
+  background: #1c1b19e8;
+}
+.table-center__label {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  text-shadow: 0 1px 3px #000;
+}
+.table-center__cards {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  align-items: start;
+  min-height: 180px;
+}
+.table-center__cards > div {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.table-center__cards small {
+  font-size: 11px;
+  text-shadow: 0 1px 4px #000;
+}
+.table-center > p {
+  text-align: center;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.table-center__staged {
+  filter: drop-shadow(0 0 4px #f4ecdc77);
+}
+.table-drop-hint {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 180px;
+  color: var(--text);
+}
+.table-geisha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.table-geisha > span {
+  width: 100%;
+}
+.table-geisha .button {
+  font-family: var(--font-body);
+  font-size: 12px;
+  min-height: 32px;
+  padding: 8px 12px;
+}
+.table-property-choices {
+  display: flex;
+  gap: 8px;
+  max-height: 190px;
+  overflow: auto;
+  padding: 10px;
+}
+.table-property-choices .sword-card {
+  --card-width: 82px;
+  --card-height: 127px;
+  --title-size: 11px;
+}
+
+/* Keep the play area, own tableau and hand in separate rows. */
+.target-board {
+  height: 1200px;
+  min-height: 1200px;
+}
+.board-seat--self {
+  bottom: 300px;
+}
+.table-center {
+  top: 31%;
+  max-height: 250px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.table-center:has(.table-geisha) {
+  max-height: 250px;
+}
+.board-own-hand > .card-select {
+  margin-right: -12px;
+}
+.board-own-hand {
+  max-width: none;
+}
+.board-own-hand .card-select:hover:not(:disabled) {
+  z-index: 7;
+}
+.board-own-hand .card-select.is-selected {
+  z-index: 8;
+}
+.board-seat__select > .player-tableau {
+  pointer-events: none;
+}
+
+.target-board-viewport {
+  height: 900px;
+  max-height: none;
+  overflow: hidden;
+}
+.board-demo--standalone .target-board-viewport {
+  height: calc(100dvh - 124px);
+}
+.board-demo > .board-command-bar {
+  position: relative;
+}
+.board-demo--standalone > .board-command-bar {
+  position: fixed;
+}
+.table-center {
+  max-height: 270px;
+}
+.table-center:has(.table-geisha) {
+  max-height: 270px;
+}
+
+.table-center {
+  padding: 8px;
+}
+.table-center__label {
+  margin-bottom: 6px;
+}
+.table-center > p {
+  margin: 6px 0 0;
+  line-height: 1.3;
+}
+.board-own-hand > .card-select {
+  touch-action: none;
+  user-select: none;
+}
+.table-drag-preview {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  transform-origin: center;
+  filter: drop-shadow(0 8px 12px #000a);
+}
+
+/* The player's tableau divides the hand into two balanced groups. */
+.board-seat--self {
+  bottom: 64px;
+  z-index: 4;
+}
+.board-own-hand {
+  bottom: 96px;
+  width: calc(100% - 96px);
+  max-width: 1240px;
+  gap: 321px;
+  justify-content: center;
+  padding: 16px 0 8px;
+  pointer-events: none;
+}
+.board-own-hand__group {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  min-width: 0;
+  max-width: 440px;
+  pointer-events: auto;
+}
+.board-own-hand__group > .card-select {
+  flex: 1;
+  min-width: 0;
+  max-width: 116px;
+  margin: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.board-own-hand__group > .card-select:last-child {
+  flex: 0 0 116px;
+}
+.board-own-hand__group > .card-select:active {
+  cursor: grabbing;
+}
+.table-center {
+  top: 33%;
+  background: transparent;
+  border-color: transparent;
+}
+.table-center.is-empty:not(.is-dragging) {
+  background: transparent;
+  border-color: transparent;
+}
+.table-center.is-dragging {
+  background: #11100f44;
+  border-color: #cfc6b299;
+}
+.table-center.is-over {
+  background: #1c1b19dd;
+  border-color: var(--red);
+}
+
+/* Leave a clear gap below the upper player and their counters. */
+.table-center {
+  top: 40%;
+}
+
+/* Reveal an overlapped face without playing it or changing its owner. */
+.target-board {
+  user-select: none;
+}
+.board-seat__select > .player-tableau {
+  pointer-events: auto;
+}
+.tableau-card {
+  position: relative;
+  width: 124px;
+  height: 192px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  flex: none;
+  transform-origin: 50% 75%;
+  transition:
+    transform 0.28s ease,
+    filter 0.28s ease;
+  isolation: isolate;
+}
+button.tableau-card {
+  cursor: pointer;
+}
+.tableau-card.is-inspected {
+  z-index: 12;
+}
+.tableau-card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+  z-index: 13;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tableau-card {
+    transition: none;
+  }
+  .tableau-card.is-inspected {
+    animation: none;
+  }
+}
+:root[data-reduced-motion='true'] .tableau-card {
+  transition: none;
+  animation: none;
+}
+
+/* Larger game pieces in a tighter board layout. */
+.target-board {
+  height: 960px;
+  min-height: 960px;
+}
+.board-seat--0,
+.board-seat--2 {
+  top: 9%;
+}
+.board-seat--1 {
+  top: 3%;
+}
+.board-seat--3,
+.board-seat--4 {
+  top: 40%;
+}
+.board-seat--self {
+  bottom: 38px;
+}
+.board-seat__name {
+  font-size: 18px;
+}
+.board-seat__reason {
+  font-size: 15px;
+  line-height: 1.3;
+}
+.target-board .player-tableau__honor .game-icon {
+  --icon-size: 26px;
+}
+.target-board .player-tableau__resilience .game-icon {
+  --icon-size: 22px;
+}
+.target-board .sword-card--hand {
+  --card-width: 130px;
+  --card-height: 202px;
+  --title-size: 18px;
+}
+.board-own-hand {
+  bottom: 42px;
+}
+.board-own-hand__group > .card-select {
+  max-width: 130px;
+}
+.board-own-hand__group > .card-select:last-child {
+  flex-basis: 130px;
+}
+.table-center {
+  top: 39%;
+  width: 360px;
+  left: calc(50% - 180px);
+  max-height: 280px;
+}
+.table-center__cards {
+  min-height: 202px;
+}
+.table-center__label,
+.table-center > p {
+  font-size: 16px;
+}
+.table-center__cards small {
+  font-size: 14px;
+}
+.target-board__header {
+  height: 72px;
+  font-size: 18px;
+}
+
+.table-center {
+  top: 36%;
+}
+.table-center__cards small {
+  display: none;
+}
+.table-center__label,
+.table-center > p {
+  font-size: 14px;
+}
+
+/* Compact rules hints stay outside the scaled board and never replace the artwork. */
+.tableau-tooltip {
+  position: fixed;
+  z-index: 1000;
+  width: 220px;
+  max-width: calc(100vw - 20px);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel, #1c1b19);
+  color: var(--text);
+  box-shadow: 0 4px 16px #0006;
+  text-align: left;
+  pointer-events: none;
+  animation: tableau-hint-in 0.12s ease-out;
+}
+.tableau-tooltip strong {
+  display: block;
+  margin: 0 0 4px;
+  font: 600 13px/1.3 var(--font-body);
+}
+.tableau-tooltip p {
+  margin: 0;
+  font: 400 12px/1.5 var(--font-body);
+  color: var(--text);
+}
+@keyframes tableau-hint-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tableau-tooltip {
+    animation: none;
+  }
+}
+:root[data-reduced-motion='true'] .tableau-tooltip {
+  animation: none;
+}
+
+/* Shared Bezier motion: lift a covered card, then let it settle into view. */
+:root {
+  --motion-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-settle: cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+.tableau-card {
+  perspective: 1000px;
+}
+.tableau-card > .sword-card {
+  transform-origin: 50% 75%;
+  transition:
+    transform 0.32s var(--motion-out),
+    filter 0.32s var(--motion-out);
+}
+.tableau-card.is-inspected > .sword-card {
+  transform: translateY(-18px) scale(1.06);
+  filter: drop-shadow(0 8px 8px #0007);
+  animation: tableau-card-reveal 0.42s var(--motion-settle) both;
+}
+@keyframes tableau-card-reveal {
+  from {
+    transform: translateY(0) rotateY(-28deg) scale(1);
+  }
+  55% {
+    transform: translateY(-21px) rotateY(7deg) scale(1.06);
+  }
+  to {
+    transform: translateY(-18px) rotateY(0) scale(1.06);
+  }
+}
+.board-own-hand .card-select,
+.table-property-choices .card-select {
+  transition:
+    transform 0.26s var(--motion-out),
+    opacity 0.2s var(--motion-out),
+    filter 0.26s var(--motion-out);
+}
+.board-seat__select {
+  transition:
+    outline-color 0.22s var(--motion-out),
+    background-color 0.22s var(--motion-out);
+}
+.table-center {
+  transition:
+    border-color 0.24s var(--motion-out),
+    background-color 0.24s var(--motion-out);
+}
+.table-center__cards > div {
+  animation: table-card-land 0.36s var(--motion-out) backwards;
+}
+@keyframes table-card-land {
+  from {
+    opacity: 0;
+    transform: translateY(28px) rotate(-4deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+.tableau-tooltip {
+  animation: tableau-hint-in 0.18s var(--motion-out) both;
+}
+@keyframes tableau-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tableau-card > .sword-card,
+  .board-own-hand .card-select,
+  .table-property-choices .card-select,
+  .board-seat__select,
+  .table-center {
+    transition: none;
+  }
+  .tableau-card.is-inspected > .sword-card,
+  .table-center__cards > div,
+  .tableau-tooltip {
+    animation: none;
+  }
+}
+:root[data-reduced-motion='true'] .tableau-card > .sword-card,
+:root[data-reduced-motion='true'] .board-own-hand .card-select,
+:root[data-reduced-motion='true'] .table-property-choices .card-select,
+:root[data-reduced-motion='true'] .board-seat__select,
+:root[data-reduced-motion='true'] .table-center {
+  transition: none;
+}
+:root[data-reduced-motion='true'] .tableau-card.is-inspected > .sword-card,
+:root[data-reduced-motion='true'] .table-center__cards > div,
+:root[data-reduced-motion='true'] .tableau-tooltip {
+  animation: none;
+}
+
+/* Blur only the illustration, independent of animated backdrop/compositing layers. */
+.sword-card__blur {
+  inset: 0;
+  overflow: hidden;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 50%,
+    rgba(0, 0, 0, 0.08) 60%,
+    rgba(0, 0, 0, 0.4) 76%,
+    #000 96%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 50%,
+    rgba(0, 0, 0, 0.08) 60%,
+    rgba(0, 0, 0, 0.4) 76%,
+    #000 96%
+  );
+}
+.sword-card__blur > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--art-position, 50% 50%);
+  transform: scale(var(--art-scale, 1));
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+/* Blue properties are placed openly beside the player's character. */
+.is-property-dragging .board-seat--self .board-seat__select {
+  outline: 2px dashed #6a92bd;
+  outline-offset: 10px;
+}
+.is-property-over .board-seat--self .board-seat__select {
+  outline-style: solid;
+  background: #6a92bd22;
+}
+.player-tableau--self .tableau-card--property {
+  animation: property-arrive 0.36s var(--motion-out) backwards;
+}
+@keyframes property-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(-5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-tableau--self .tableau-card--property {
+    animation: none;
+  }
+}
+:root[data-reduced-motion='true'] .player-tableau--self .tableau-card--property {
+  animation: none;
+}

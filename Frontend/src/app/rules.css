@@ -1,0 +1,847 @@
+.rules-landing {
+  max-width: 1440px;
+  margin: auto;
+  padding: 36px 128px 96px;
+  color: var(--text);
+  font: 16px/1.7 var(--font-body);
+}
+.rules-landing h1,
+.rules-landing h2,
+.rules-landing h3,
+.rules-landing h4,
+.rules-landing p {
+  margin: 0;
+}
+.rules-landing h1,
+.rules-landing h2,
+.rules-landing h3,
+.rules-landing h4 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.12;
+  color: #fff;
+}
+.rules-landing p {
+  color: var(--muted);
+}
+.guide-eyebrow {
+  display: block;
+  font: 12px/1.5 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.guide-hero {
+  min-height: 530px;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 32px;
+  padding: 32px 0 72px;
+}
+.guide-hero h1 {
+  font-size: clamp(58px, 5.7vw, 84px);
+  margin: 24px 0;
+  line-height: 1.06;
+}
+.guide-hero h1 em {
+  font-style: normal;
+  color: var(--red);
+}
+.guide-hero__copy > p {
+  font-size: 17px;
+  max-width: 480px;
+  line-height: 1.8;
+}
+.guide-hero__facts {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 28px 0 36px;
+  font-size: 13px;
+}
+.guide-hero__facts span + span {
+  border-left: 1px solid var(--border);
+  padding-left: 24px;
+}
+.guide-hero__catalog {
+  margin-left: 24px;
+  font-size: 14px;
+}
+.guide-hero__catalog > span {
+  font-family: var(--font-body);
+}
+.guide-hero__art {
+  position: relative;
+  height: 430px;
+  isolation: isolate;
+}
+.guide-hero__art .sword-card {
+  --card-width: 180px;
+  --card-height: 280px;
+  --title-size: 22px;
+  pointer-events: none;
+  box-shadow: 0 20px 48px #0009;
+}
+.guide-hero__card {
+  position: absolute;
+  top: 65px;
+  left: 50%;
+  transform-origin: 50% 85%;
+}
+.guide-hero__card--left {
+  transform: translateX(-100%) rotate(-15deg);
+  z-index: 1;
+}
+.guide-hero__card--right {
+  transform: translateX(8%) rotate(15deg);
+  z-index: 2;
+}
+.guide-hero__card--front {
+  top: 96px;
+  transform: translateX(-46%) rotate(-3deg);
+  z-index: 3;
+}
+.guide-hero__ring {
+  position: absolute;
+  inset: 15px -10px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #f53a310b, transparent 68%);
+}
+.guide-hero__ring:before {
+  content: '';
+  position: absolute;
+  inset: 30px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.guide-hero__seal {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: var(--red);
+  border: 1px solid var(--red);
+  padding: 10px 9px;
+  font: 19px/1.05 var(--display);
+  transform: rotate(6deg);
+  z-index: 4;
+}
+.guide-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-block: 1px solid var(--border);
+  padding: 20px 0;
+  margin-bottom: 16px;
+  overflow: auto;
+}
+.guide-navigation a {
+  display: grid;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text);
+}
+.guide-navigation a span {
+  font-size: 10px;
+  color: var(--muted);
+  opacity: 0.65;
+}
+.guide-navigation a:hover,
+.guide-navigation a:focus-visible {
+  color: var(--red);
+}
+.guide-section {
+  padding: 80px 0;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 24px;
+}
+.guide-section__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.guide-index {
+  font: 14px/1 var(--font-body);
+  color: var(--red);
+  padding-top: 14px;
+  flex: 0 0 32px;
+}
+.guide-section__heading h2 {
+  font-size: 48px;
+}
+.guide-section__heading p {
+  margin-top: 16px;
+  max-width: 760px;
+  font-size: 16px;
+}
+.guide-roles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.guide-role {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.guide-role__art {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+.guide-role__art .sword-card {
+  --card-width: 108px;
+  --card-height: 168px;
+  --title-size: 18px;
+  box-shadow: 0 8px 22px #0006;
+}
+.guide-role h3 {
+  font-size: 32px;
+  margin: 12px 0 4px;
+}
+.guide-role .guide-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.guide-role__team {
+  font-size: 12px;
+  color: var(--red);
+}
+.guide-role p {
+  margin-top: 18px;
+  font-size: 14px;
+}
+.guide-note {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 28px 32px;
+  margin-top: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.guide-note > .game-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+}
+.guide-note h3 {
+  font-size: 26px;
+  margin-bottom: 10px;
+}
+.guide-note p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.guide-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.guide-table th,
+.guide-table td {
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.guide-table th {
+  font-weight: 400;
+}
+.guide-table thead {
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 13px;
+}
+.guide-table tbody th {
+  font-size: 18px;
+  text-align: left;
+}
+.guide-table thead th:first-child {
+  text-align: left;
+}
+.guide-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.guide-table tbody tr:hover {
+  background: var(--surface);
+}
+.guide-footnote {
+  font-size: 13px;
+  line-height: 1.8;
+  margin-top: 20px !important;
+  max-width: 960px;
+}
+.guide-steps,
+.guide-tips {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 48px;
+}
+.guide-steps li,
+.guide-tips li {
+  display: flex;
+  gap: 20px;
+  align-items: start;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.guide-steps li > span,
+.guide-tips li > span {
+  font-size: 12px;
+  color: var(--red);
+  flex: none;
+  padding-top: 4px;
+}
+.guide-steps p,
+.guide-tips p {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.guide-phases {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.guide-phases article {
+  border-top: 2px solid var(--red);
+  padding-top: 24px;
+}
+.guide-phase-number {
+  font: 56px/1 var(--font-body);
+  color: var(--muted);
+  opacity: 0.25;
+}
+.guide-phases h3 {
+  font-size: 30px;
+  margin: 24px 0 20px;
+}
+.guide-phases strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+.guide-phases p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.guide-howto {
+  margin-top: 32px;
+  padding: 8px 0 8px 24px;
+  border-left: 2px solid var(--red);
+}
+.guide-howto h3 {
+  font-size: 26px;
+  margin-bottom: 10px;
+}
+.guide-howto p {
+  font-size: 14px;
+}
+.guide-combat {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 48px;
+}
+.guide-formula {
+  padding-bottom: 28px;
+}
+.guide-formula > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.guide-formula strong {
+  display: block;
+  font: 28px/1.3 var(--display);
+  color: #fff;
+  margin: 12px 0;
+}
+.guide-formula p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.guide-defense {
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.guide-defense > .sword-card {
+  --card-width: 142px;
+  --card-height: 220px;
+  --title-size: 22px;
+  transform: rotate(5deg);
+  margin: 8px 0 32px;
+}
+.guide-defense h3 {
+  font-size: 30px;
+  margin-bottom: 16px;
+}
+.guide-defense p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.guide-defense p + p {
+  margin-top: 16px;
+}
+.guide-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.guide-duo .guide-note {
+  padding: 28px 24px;
+}
+.guide-type-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 40px 0 24px;
+}
+.guide-type-heading h3 {
+  font-size: 32px;
+}
+.guide-type-heading p {
+  font-size: 13px;
+  flex-basis: 100%;
+  padding-left: 24px;
+}
+.guide-card-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.guide-card-dot--action {
+  background: #e6be62;
+}
+.guide-card-dot--property {
+  background: #77bad0;
+}
+.guide-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
+}
+.guide-actions article {
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.guide-actions h4 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+.guide-actions p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.guide-properties {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.guide-properties article {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.guide-properties .sword-card {
+  --card-width: 104px;
+  --card-height: 161px;
+  --title-size: 17px;
+  margin: 0 auto 24px;
+}
+.guide-properties h4 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+.guide-properties p {
+  font-size: 14px;
+}
+.guide-characters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.guide-characters article {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.guide-characters .sword-card {
+  --card-width: 100px;
+  --card-height: 155px;
+  --title-size: 17px;
+  flex: none;
+}
+.guide-characters h3 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+.guide-characters p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.guide-characters small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 10px;
+}
+.guide-score-formula {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 32px;
+  margin-bottom: 32px;
+  font-size: 17px;
+}
+.guide-score-formula > .game-icon {
+  height: 30px;
+  width: 30px;
+}
+.guide-score-formula b {
+  font-weight: 400;
+  color: var(--muted);
+}
+.guide-score-formula strong {
+  font: 32px/1.2 var(--display);
+  color: var(--red);
+}
+.guide-verdicts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 40px;
+}
+.guide-verdicts article {
+  position: relative;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.guide-verdicts h3 {
+  font-size: 28px;
+  margin-bottom: 16px;
+}
+.guide-verdicts p {
+  font-size: 14px;
+}
+.guide-penalty {
+  float: right;
+  font: 48px/1 var(--font-body);
+  color: var(--red);
+  margin: 0 0 12px 24px;
+}
+.guide-catalog-intro {
+  padding-top: 72px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.guide-catalog-intro > p {
+  font-size: 14px;
+}
+.guide-catalog-intro > a {
+  margin-left: auto;
+  font-size: 13px;
+}
+.rules-landing > .catalog-section {
+  margin-top: 32px;
+}
+.rules-landing .catalog-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rules-landing .catalog-grid .sword-card {
+  --card-width: 180px;
+  --card-height: 279px;
+  --title-size: 24px;
+}
+.rules-landing .catalog-item {
+  display: flex;
+  justify-content: center;
+}
+.rules-landing .section-heading h2 {
+  font-size: 48px;
+}
+.rules-landing .section-heading p {
+  margin-top: 16px;
+  font-size: 14px;
+}
+@media (max-width: 1199px) {
+  .rules-landing {
+    padding-inline: 64px;
+  }
+  .guide-hero {
+    gap: 16px;
+  }
+  .guide-hero__art .sword-card {
+    --card-width: 155px;
+    --card-height: 240px;
+  }
+  .guide-hero__art {
+    height: 390px;
+  }
+  .guide-hero h1 {
+    font-size: 64px;
+  }
+  .guide-role {
+    padding: 20px;
+  }
+  .guide-roles,
+  .guide-phases {
+    gap: 16px;
+  }
+  .guide-phases h3 {
+    font-size: 26px;
+  }
+  .guide-combat {
+    gap: 24px;
+  }
+  .rules-landing .catalog-grid .sword-card {
+    --card-width: 160px;
+    --card-height: 248px;
+  }
+}
+@media (max-width: 950px) {
+  .rules-landing {
+    padding-inline: 32px;
+  }
+  .guide-hero {
+    grid-template-columns: 1.15fr 1fr;
+  }
+  .guide-hero h1 {
+    font-size: 54px;
+  }
+  .guide-hero__art .sword-card {
+    --card-width: 130px;
+    --card-height: 202px;
+    --title-size: 18px;
+  }
+  .guide-hero__art {
+    height: 350px;
+  }
+  .guide-roles,
+  .guide-phases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guide-role__art {
+    float: right;
+    margin: 0 0 12px 16px;
+  }
+  .guide-role__art .sword-card {
+    --card-width: 74px;
+    --card-height: 115px;
+    --title-size: 12px;
+  }
+  .guide-section__heading h2 {
+    font-size: 42px;
+  }
+  .guide-properties {
+    gap: 16px;
+  }
+  .guide-properties article {
+    padding: 20px;
+  }
+  .guide-characters article {
+    padding: 20px;
+    gap: 16px;
+  }
+  .guide-characters .sword-card {
+    --card-width: 80px;
+    --card-height: 124px;
+    --title-size: 14px;
+  }
+  .guide-characters h3 {
+    font-size: 26px;
+  }
+  .rules-landing .catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .rules-landing {
+    padding: 16px 24px 64px;
+  }
+  .guide-hero {
+    grid-template-columns: 1fr;
+    padding: 24px 0 40px;
+    gap: 12px;
+  }
+  .guide-hero h1 {
+    font-size: 56px;
+  }
+  .guide-hero__art {
+    height: 300px;
+    max-width: 320px;
+    width: 100%;
+    margin: auto;
+  }
+  .guide-hero__card {
+    top: 20px;
+  }
+  .guide-hero__card--front {
+    top: 50px;
+  }
+  .guide-hero__ring {
+    inset: 0;
+  }
+  .guide-hero__copy > p {
+    font-size: 15px;
+  }
+  .guide-hero__facts {
+    gap: 16px;
+  }
+  .guide-hero__facts span + span {
+    padding-left: 16px;
+  }
+  .guide-hero__catalog {
+    margin-left: 16px;
+    font-size: 12px;
+  }
+  .guide-section {
+    padding: 48px 0;
+  }
+  .guide-section__heading {
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .guide-index {
+    flex-basis: 24px;
+    padding-top: 8px;
+    font-size: 11px;
+  }
+  .guide-section__heading h2 {
+    font-size: 36px;
+  }
+  .guide-section__heading p {
+    font-size: 14px;
+  }
+  .guide-roles,
+  .guide-steps,
+  .guide-combat,
+  .guide-duo,
+  .guide-properties,
+  .guide-characters,
+  .guide-verdicts,
+  .guide-tips {
+    grid-template-columns: 1fr;
+  }
+  .guide-role__art {
+    margin-left: 24px;
+  }
+  .guide-role {
+    min-height: 155px;
+  }
+  .guide-note {
+    padding: 24px;
+    gap: 16px;
+  }
+  .guide-note h3 {
+    font-size: 24px;
+  }
+  .guide-table th,
+  .guide-table td {
+    padding: 18px 16px;
+  }
+  .guide-table thead {
+    font-size: 11px;
+  }
+  .guide-table tbody th {
+    font-size: 15px;
+  }
+  .guide-phases {
+    gap: 28px 20px;
+  }
+  .guide-phases h3 {
+    font-size: 25px;
+  }
+  .guide-phases p {
+    font-size: 13px;
+  }
+  .guide-actions {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+  }
+  .guide-actions h4 {
+    font-size: 25px;
+  }
+  .guide-actions p {
+    font-size: 13px;
+  }
+  .guide-properties article {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .guide-properties .sword-card {
+    margin: 0;
+    flex: none;
+    --card-width: 80px;
+    --card-height: 124px;
+    --title-size: 14px;
+  }
+  .guide-properties h4 {
+    font-size: 26px;
+  }
+  .guide-score-formula {
+    gap: 14px;
+    font-size: 14px;
+    padding: 24px 16px;
+  }
+  .guide-score-formula > .game-icon {
+    display: none;
+  }
+  .guide-score-formula strong {
+    font-size: 26px;
+  }
+  .rules-landing .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rules-landing .catalog-grid .sword-card {
+    --card-width: 140px;
+    --card-height: 217px;
+    --title-size: 19px;
+  }
+  .rules-landing .section-heading h2 {
+    font-size: 36px;
+  }
+  .guide-catalog-intro {
+    padding-top: 48px;
+  }
+  .guide-catalog-intro > a {
+    margin-left: 0;
+  }
+}
+.guide-math {
+  font-family: var(--font-body);
+}
