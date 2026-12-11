@@ -131,9 +131,10 @@ export function RulesContent({ text }: { text: string }) {
         <div className="guide-hero__copy">
           <span className="guide-eyebrow">Меч самурая / Правила игры</span>
           <h1>
-            У каждого — роль.
-            <br />
-            <em>Честь решает всё.</em>
+            <span>У каждого — роль.</span>
+            <span>
+              <em>Честь решает всё.</em>
+            </span>
           </h1>
           <p>
             Скрывайте намерения, выбирайте союзников и берегите честь. Пошаговая игра о тайных
