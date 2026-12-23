@@ -77,11 +77,12 @@ services:
     restart: "no"
 
   migrations:
-    image: samurai-sword-migrations:__REVISION__
     build:
       context: ..
       dockerfile: Dockerfile.migrations
-    pull_policy: missing
+    pull_policy: build
+    labels:
+      com.samuraisword.revision: "__REVISION__"
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
@@ -97,11 +98,12 @@ services:
     restart: "no"
 
   api:
-    image: samurai-sword-api:__REVISION__
     build:
       context: ..
       dockerfile: Dockerfile.api
-    pull_policy: missing
+    pull_policy: build
+    labels:
+      com.samuraisword.revision: "__REVISION__"
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
@@ -121,11 +123,12 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: samurai-sword-frontend:__REVISION__
     build:
       context: ../Frontend
       dockerfile: Dockerfile
-    pull_policy: missing
+    pull_policy: build
+    labels:
+      com.samuraisword.revision: "__REVISION__"
     ports:
       - "${SAMURAI_HTTP_PORT:-8088}:80"
     networks: [frontend]

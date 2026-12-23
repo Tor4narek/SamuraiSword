@@ -40,6 +40,8 @@ jobs:
           set -euo pipefail
           compose=(docker compose --project-name "samurai-ci-${GITHUB_RUN_ID}" -f deploy/compose.yml)
           trap '"${compose[@]}" down --volumes --remove-orphans' EXIT
+          # Portainer can pull before deploying. Build-only services must be skipped.
+          "${compose[@]}" pull --quiet
           "${compose[@]}" up --build --detach
           curl --fail --silent --show-error --retry 40 --retry-all-errors --retry-delay 3 http://127.0.0.1:18088/health
           curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 3 http://localhost:18080/health
