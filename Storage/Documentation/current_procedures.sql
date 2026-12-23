@@ -1,3 +1,8 @@
+-- Текущие определения, выгруженные из PostgreSQL через pg_get_functiondef.
+-- Справочный снимок: не подключать как миграцию и не редактировать вручную.
+-- Обновить: python Storage/Documentation/export_current_procedures.py
+-- Всего: 71 процедур, 10 функции.
+
 -- ===== auth_api =====
 
 -- Назначение: Получить данные для входа.
@@ -61,7 +66,7 @@ $procedure$;
 -- ===== game_api =====
 
 -- Назначение: Создать комнату и назначить хоста.
--- Как работает: Проверяет пользователя, вместимость и таймеры; генерирует код, создаёт партию и первое место игрока.
+-- Как работает: Проверяет пользователя, вместимость и таймеры; создаёт комнату и первое место. Перегрузка с признаком приватности может создать закрытую комнату.
 CREATE OR REPLACE PROCEDURE game_api.create_game(
   IN p_actor_user_id bigint,
   IN p_max_players smallint,
@@ -98,6 +103,44 @@ BEGIN
   result:=jsonb_build_object('gameId',gid,'playerId',pid,'joinCode',code,'status','waiting','playerCount',1,'maxPlayers',
     p_max_players);
 END
+$procedure$;
+
+-- Назначение: Создать комнату и назначить хоста.
+-- Как работает: Проверяет пользователя, вместимость и таймеры; создаёт комнату и первое место. Перегрузка с признаком приватности может создать закрытую комнату.
+CREATE OR REPLACE PROCEDURE game_api.create_game(
+  IN p_actor_user_id bigint,
+  IN p_max_players smallint,
+  IN p_action_seconds integer,
+  IN p_reaction_seconds integer,
+  IN p_private boolean,
+  OUT result jsonb
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $procedure$
+DECLARE
+  code text;
+  bytes bytea;
+  alphabet constant text:='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+BEGIN
+  CALL game_api.create_game(p_actor_user_id,p_max_players,p_action_seconds,p_reaction_seconds,result);
+  IF coalesce(p_private,false) THEN
+    LOOP
+      bytes:=decode(replace(gen_random_uuid()::text,'-',''),'hex');
+      SELECT string_agg(substr(alphabet,(get_byte(bytes,i) & 31)+1,1),'') INTO code
+        FROM generate_series(0,5) i;
+      BEGIN
+        UPDATE game_sessions
+          SET is_private=true,join_code=code
+          WHERE id=(result->>'gameId')::bigint;
+        EXIT;
+      EXCEPTION WHEN unique_violation THEN -- Generate another code if it is already in use. END;
+      END LOOP;
+      result:=result || jsonb_build_object('joinCode',code);
+    END IF;
+    result:=result || jsonb_build_object('isPrivate',coalesce(p_private,false));
+  END
 $procedure$;
 
 -- Назначение: Сбросить лишние карты после хода.
@@ -205,161 +248,75 @@ BEGIN
   END IF;
   result:=jsonb_set(result,'{teamScores}',(SELECT coalesce(jsonb_agg(team || jsonb_build_object('penalty',
     (team->>'score')::integer-coalesce((SELECT sum((player->>'score')::integer)
-      FROM jsonb_array_elements(result->'players') player WHERE player->>'team'=team->>'team'),0))),'[]')
+    FROM jsonb_array_elements(result->'players') player WHERE player->>'team'=team->>'team'),0))),'[]')
     FROM jsonb_array_elements(result->'teamScores') team));
 END
 $procedure$;
 
 -- Назначение: Получить состояние партии для участника.
--- Как работает: Проверяет участие и строит JSON: собственная рука и роль видны игроку, чужие скрытые данные не раскрываются.
+-- Как работает: Проверяет участие, строит приватный снимок и добавляет версию и серверные отметки времени.
 CREATE OR REPLACE PROCEDURE game_api.get_state(IN p_game_id bigint, IN p_actor_user_id bigint, OUT result jsonb)
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $procedure$
 DECLARE
-  me bigint;
-  game_status text;
+  version bigint;
+  private_room boolean;
+  changed_at timestamptz;
 BEGIN
-  me:=game_internal.require_player(p_game_id,p_actor_user_id);
-  SELECT lower(gs.status) INTO game_status
-    FROM game_sessions gs
-    WHERE gs.id=p_game_id;
-  SELECT jsonb_build_object( 'gameId',p_game_id, 'status',game_status, 'serverTime',CURRENT_TIMESTAMP, 'me',(
-    SELECT jsonb_build_object( 'playerId',ps.id,'userId',ps.user_id,'seatPosition',ps.seat_position, 'role',lower(ps.role),
-    'characterId',ps.character_id, 'characterName',(SELECT name FROM characters WHERE id=ps.character_id), 'honorTokens',
-    ps.honor_tokens,'resilience',ps.resilience_current, 'hand',coalesce((
-    SELECT jsonb_agg(jsonb_build_object( 'cardInstanceId',ci.id,'cardId',c.id,'name',c.name,'type',lower(c.type),
-    'effectCode',c.effect_code)) FROM card_instances ci JOIN cards c ON c.id=ci.card_id WHERE ci.holder_player_id=ps.id
-    AND ci.location='Hand'),'[]'::jsonb)) FROM player_sessions ps WHERE ps.id=me), 'players',(
-    SELECT coalesce(jsonb_agg(jsonb_build_object( 'playerId',ps.id,'userId',ps.user_id,'name',u.name,'seatPosition',
-    ps.seat_position, 'role',CASE WHEN ps.is_revealed OR game_status='finished' THEN lower(ps.role) ELSE NULL END,
-    'characterId',ps.character_id,'characterName',(SELECT name FROM characters WHERE id=ps.character_id), 'honorTokens',
-    ps.honor_tokens,'resilience',ps.resilience_current, 'handCount',(SELECT count(*) FROM card_instances
-    WHERE holder_player_id=ps.id AND location='Hand'), 'table',coalesce((
-    SELECT jsonb_agg(jsonb_build_object( 'cardInstanceId',ci.id,'cardId',c.id,'name',c.name,'effectCode',c.effect_code)
-    ORDER BY ci.id) FROM card_instances ci JOIN cards c ON c.id=ci.card_id WHERE ci.holder_player_id=ps.id
-    AND ci.location='Table'),'[]'::jsonb) ) ORDER BY ps.seat_position),'[]'::jsonb) FROM player_sessions ps
-    JOIN users u ON u.id=ps.user_id WHERE ps.game_id=p_game_id AND ps.is_active), 'turn',(
-    SELECT jsonb_build_object( 'turnId',t.id,'playerId',t.player_id,'number',t.turn_number, 'phase',CASE
-    WHEN t.phase='WaitingReaction' THEN 'waiting_reaction' ELSE lower(t.phase) END, 'actionSecondsRemaining',CASE
-    WHEN t.phase IN ('Play','Discard') AND game_status='active' THEN greatest(0,ceil(extract(epoch
-    FROM t.deadline_at-CURRENT_TIMESTAMP))::integer) ELSE NULL END, 'endRequested',t.end_requested) FROM turns t
-    WHERE t.game_id=p_game_id AND t.ended_at IS NULL ORDER BY t.turn_number DESC LIMIT 1), 'requiresResponse',EXISTS(
-    SELECT 1 FROM pending_decisions d WHERE d.game_id=p_game_id AND d.player_id=me AND d.status='Active'), 'decision',(
-    SELECT jsonb_build_object( 'decisionId',d.id,'kind',d.kind,'allowedChoices',d.allowed_choices, 'secondsRemaining',
-    greatest(0,ceil(extract(epoch FROM d.deadline_at-CURRENT_TIMESTAMP))::integer), 'sourcePlayerId',e.source_player_id,
-    'sourcePlayerName',source_user.name, 'cardInstanceId',e.card_instance_id,'cardName',c.name,'effectCode',e.effect_code,
-    'payload',d.payload) FROM pending_decisions d JOIN pending_effects e ON e.id=d.effect_id
-    JOIN player_sessions source_player ON source_player.id=e.source_player_id
-    JOIN users source_user ON source_user.id=source_player.user_id JOIN card_instances ci ON ci.id=e.card_instance_id
-    JOIN cards c ON c.id=ci.card_id WHERE d.game_id=p_game_id AND d.player_id=me AND d.status='Active'
-    ORDER BY d.queue_position LIMIT 1) ) INTO result;
-  -- Public room metadata survives refresh, host transfer, and direct lobby links.
-  result := result || (SELECT jsonb_build_object('joinCode',join_code,'hostUserId',host_user_id,
-    'maxPlayers',max_players,'playerCount',player_count,'createdAt',created_at) FROM game_sessions WHERE id=p_game_id);
-  result := jsonb_set(result,'{me}',(result->'me') || (
-    SELECT jsonb_build_object('characterCode',ch.ability_code,'abilityDescription',ch.ability_description,
-      'maxResilience',ch.base_resilience,'roleVariant',ps.role_variant,
-      'weaponLimit',1+(SELECT count(*) FROM card_instances ci JOIN cards c ON c.id=ci.card_id
-        WHERE ci.holder_player_id=me AND ci.location='Table' AND c.effect_code='focus'))
-    FROM player_sessions ps LEFT JOIN characters ch ON ch.id=ps.character_id WHERE ps.id=me));
-  result := jsonb_set(result,'{players}',(SELECT coalesce(jsonb_agg(item || jsonb_build_object(
-    'characterCode',ch.ability_code,'abilityDescription',ch.ability_description,'maxResilience',ch.base_resilience,
-    'roleVariant',CASE WHEN item->>'role' IS NOT NULL THEN ps.role_variant ELSE NULL END) ORDER BY ps.seat_position),'[]')
-    FROM jsonb_array_elements(result->'players') item JOIN player_sessions ps ON ps.id=(item->>'playerId')::bigint
-    LEFT JOIN characters ch ON ch.id=ps.character_id));
-  IF result->'turn' <> 'null'::jsonb THEN
-    result := jsonb_set(result,'{turn}',(result->'turn') || jsonb_build_object('weaponsPlayed',
-      (SELECT weapons_played FROM turns WHERE id=(result->'turn'->>'turnId')::bigint)));
-  END IF;
-  result := jsonb_set(result,'{me,hand}',(SELECT coalesce(jsonb_agg(item || jsonb_build_object(
-    'attackDifficulty',cw.attack_difficulty,'wounds',cw.wounds)),'[]') FROM jsonb_array_elements(result->'me'->'hand') item
-    LEFT JOIN card_weapons cw ON cw.card_id=(item->>'cardId')::bigint));
-  result := result || jsonb_build_object(
-    'deckCount',(SELECT count(*) FROM card_instances WHERE game_id=p_game_id AND location='Deck'),
-    'discardCount',(SELECT count(*) FROM card_instances WHERE game_id=p_game_id AND location='Discard'),
-    'discardTop',(SELECT jsonb_build_object('cardInstanceId',ci.id,'cardId',c.id,'name',c.name,'effectCode',c.effect_code,'type',lower(c.type))
-      FROM card_instances ci JOIN cards c ON c.id=ci.card_id WHERE ci.game_id=p_game_id AND ci.location='Discard'
-      AND ci.discard_order IS NOT NULL ORDER BY ci.discard_order DESC LIMIT 1),
-    'publicEffect',(SELECT jsonb_build_object('effectId',e.id,'effectCode',e.effect_code,'sourcePlayerId',e.source_player_id,
-      'targetPlayerId',e.payload->'targetPlayerId','status',lower(e.status),'cardInstanceId',e.card_instance_id,
-      'cardName',c.name,'cardType',lower(c.type),'resolvedAt',e.resolved_at,'decisions',(SELECT coalesce(jsonb_agg(jsonb_build_object(
-        'playerId',d.player_id,'status',lower(d.status),'choice',d.choice,'responseCardCode',response_card.effect_code,'responseCardInstanceId',d.chosen_card_instance_id)
-        ORDER BY d.queue_position),'[]') FROM pending_decisions d
-        LEFT JOIN card_instances response_ci ON response_ci.id=d.chosen_card_instance_id
-        LEFT JOIN cards response_card ON response_card.id=response_ci.card_id WHERE d.effect_id=e.id))
-      FROM pending_effects e JOIN card_instances ci ON ci.id=e.card_instance_id JOIN cards c ON c.id=ci.card_id
-      WHERE e.game_id=p_game_id AND e.created_at >= coalesce((SELECT created_at FROM turns
-        WHERE game_id=p_game_id AND ended_at IS NULL ORDER BY turn_number DESC LIMIT 1),'-infinity')
-      ORDER BY e.id DESC LIMIT 1));
-
-  -- Public draw receipts contain counts only, never opponents' card identities.
-  result := result || jsonb_build_object('recentDraws', (
-    SELECT coalesce(jsonb_agg(item ORDER BY event_id),'[]'::jsonb)
-    FROM (SELECT ga.id event_id,jsonb_build_object('eventId',ga.id,'playerId',ga.player_id,
-      'count',(ga.payload->>'count')::integer,'source',ga.payload->>'source','createdAt',ga.created_at) item
-      FROM game_actions ga WHERE ga.game_id=p_game_id AND ga.type='draw'
-      ORDER BY ga.id DESC LIMIT 64) draws));
-
-  -- Safe public resource events: exact counter deltas and honor transfer endpoints.
-  result := result || jsonb_build_object('recentResourceEvents', (
-    SELECT coalesce(jsonb_agg(item ORDER BY event_id),'[]'::jsonb)
-    FROM (SELECT ga.id event_id,jsonb_build_object('eventId',ga.id,'playerId',ga.player_id,
-      'type',ga.type,'createdAt',ga.created_at,'payload',CASE WHEN ga.type='resource_change' THEN
-        jsonb_build_object('resource',ga.payload->'resource','before',ga.payload->'before',
-          'after',ga.payload->'after','delta',ga.payload->'delta')
-        ELSE jsonb_build_object('fromPlayerId',ga.payload->'fromPlayerId','toPlayerId',ga.payload->'toPlayerId',
-          'amount',ga.payload->'amount','reason',ga.payload->'reason') END) item
-      FROM game_actions ga WHERE ga.game_id=p_game_id AND ga.type IN('resource_change','honor_transfer')
-      ORDER BY ga.id DESC LIMIT 64) events));
-
+  SELECT state_version,is_private,state_changed_at INTO version,private_room,changed_at
+    FROM game_sessions
+    WHERE id=p_game_id FOR SHARE;
+  CALL game_internal.get_state_snapshot(p_game_id,p_actor_user_id,result);
+  result:=result || jsonb_build_object('stateVersion',version,'isPrivate',private_room, 'stateChangedAt',changed_at,
+    'snapshotAt',clock_timestamp());
 END
 $procedure$;
 
 -- Назначение: Присоединить пользователя к комнате.
--- Как работает: Блокирует партию, проверяет статус и свободные места, добавляет игрока; при заполнении запускает партию.
-CREATE OR REPLACE PROCEDURE game_api.join_game(IN p_game_id bigint, IN p_actor_user_id bigint, OUT result jsonb)
+-- Как работает: Проверяет код для закрытой комнаты, затем добавляет игрока и при заполнении запускает партию.
+CREATE OR REPLACE PROCEDURE game_api.join_game(
+  IN p_game_id bigint,
+  IN p_actor_user_id bigint,
+  IN p_join_code text,
+  OUT result jsonb
+)
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $procedure$
 DECLARE
   g game_sessions%ROWTYPE;
-  pid bigint;
-  seat smallint;
 BEGIN
   SELECT * INTO g
     FROM game_sessions
     WHERE id=p_game_id FOR UPDATE;
-  IF NOT FOUND THEN
+  IF NOT FOUND OR (g.is_private AND (p_join_code IS NULL OR upper(trim(p_join_code)) IS DISTINCT
+    FROM trim(g.join_code))) THEN
     RAISE EXCEPTION 'Game not found' USING ERRCODE='P0002';
   END IF;
-  IF g.status<>'Waiting' OR g.player_count>=g.max_players THEN
-    RAISE EXCEPTION 'Game cannot be joined' USING ERRCODE='P0001';
+  CALL game_internal.join_game(p_game_id,p_actor_user_id,result);
+END
+$procedure$;
+
+-- Назначение: Войти по коду приглашения.
+-- Как работает: Находит ожидающую комнату по коду и передаёт вход в процедуру проверки участия.
+CREATE OR REPLACE PROCEDURE game_api.join_game_by_code(IN p_join_code text, IN p_actor_user_id bigint, OUT result jsonb)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $procedure$
+DECLARE
+  gid bigint;
+BEGIN
+  SELECT id INTO gid
+    FROM game_sessions
+    WHERE join_code=upper(trim(p_join_code)) AND status='Waiting';
+  IF gid IS NULL THEN
+    RAISE EXCEPTION 'Game not found' USING ERRCODE='P0002';
   END IF;
-  IF EXISTS(SELECT 1 FROM player_sessions WHERE game_id=p_game_id AND user_id=p_actor_user_id) THEN
-    RAISE EXCEPTION 'Already joined' USING ERRCODE='23505';
-  END IF;
-  SELECT s INTO seat
-    FROM generate_series(1,g.max_players) s
-    WHERE NOT EXISTS(SELECT 1 FROM player_sessions WHERE game_id=p_game_id AND seat_position=s)
-    ORDER BY s
-    LIMIT 1;
-  INSERT INTO player_sessions(game_id,user_id,seat_position,honor_tokens,resilience_current,is_revealed,is_reacted,
-    is_active,joined_at)
-    VALUES(p_game_id,p_actor_user_id,seat,4,0,false,false,true,CURRENT_TIMESTAMP)
-    RETURNING id INTO pid;
-  UPDATE game_sessions
-    SET player_count=player_count+1
-    WHERE id=p_game_id
-    RETURNING * INTO g;
-  IF g.player_count=g.max_players THEN
-    CALL game_internal.initialize_game(p_game_id);
-  END IF;
-  result:=jsonb_build_object('gameId',p_game_id,'playerId',pid,'seatPosition',seat,'status',CASE
-    WHEN g.player_count=g.max_players THEN 'active' ELSE 'waiting' END,'playerCount',g.player_count,'autoStarted',
-    g.player_count=g.max_players);
+  CALL game_api.join_game(gid,p_actor_user_id,p_join_code,result);
 END
 $procedure$;
 
@@ -412,22 +369,50 @@ BEGIN
 END
 $procedure$;
 
+-- Назначение: Получить журнал партии.
+-- Как работает: Проверяет участие и возвращает страницу публичных событий без закрытых данных рук.
+CREATE OR REPLACE PROCEDURE game_api.list_events(
+  IN p_game_id bigint,
+  IN p_actor_user_id bigint,
+  IN p_limit integer,
+  IN p_offset integer,
+  OUT result jsonb
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $procedure$
+BEGIN
+  PERFORM game_internal.require_player(p_game_id,p_actor_user_id);
+  SELECT jsonb_build_object('items',coalesce(jsonb_agg(item ORDER BY event_id DESC),'[]'), 'limit',p_limit,'offset',
+    p_offset,'total',(SELECT count(*) FROM game_actions WHERE game_id=p_game_id)) INTO result
+    FROM (SELECT ga.id event_id,jsonb_build_object('id',ga.id,'type',ga.type,'playerId',ga.player_id, 'createdAt',
+      ga.created_at,'payload',jsonb_strip_nulls(jsonb_build_object('count',ga.payload->'count', 'fromPlayerId',
+      ga.payload->'fromPlayerId','toPlayerId',ga.payload->'toPlayerId', 'sourcePlayerId',ga.payload->'sourcePlayerId',
+      'targetPlayerId',ga.payload->'targetPlayerId', 'effectCode',ga.payload->'effectCode','reason',
+      ga.payload->'reason'))) item FROM game_actions ga WHERE ga.game_id=p_game_id
+      ORDER BY ga.id DESC LIMIT p_limit OFFSET p_offset) q;
+END
+$procedure$;
+
 -- Назначение: Показать список доступных комнат.
--- Как работает: Фильтрует партии по статусу, применяет limit/offset и возвращает JSON со сведениями о комнатах.
+-- Как работает: Фильтрует открытые партии по статусу, применяет limit/offset и возвращает сведения о комнатах.
 CREATE OR REPLACE PROCEDURE game_api.list_games(IN p_status text, IN p_limit integer, IN p_offset integer, OUT result jsonb)
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $procedure$
 BEGIN
-  IF p_limit NOT BETWEEN 1 AND 100 OR p_offset<0 OR lower(p_status) NOT IN('waiting','active','finished') THEN
+  IF p_limit NOT BETWEEN 1 AND 100 OR p_offset<0 OR lower(p_status) NOT IN ('waiting','active','finished') THEN
     RAISE EXCEPTION 'Invalid list parameters' USING ERRCODE='22023';
   END IF;
-  SELECT jsonb_build_object('items',coalesce(jsonb_agg(item ORDER BY created_at DESC),'[]'::jsonb),'limit',p_limit,
-    'offset',p_offset,'total',(SELECT count(*) FROM game_sessions WHERE lower(status)=lower(p_status))) INTO result
-    FROM (SELECT gs.created_at,jsonb_build_object('gameId',gs.id,'joinCode',gs.join_code,'status',lower(gs.status),
-      'hostUserId',gs.host_user_id,'hostName',u.name,'playerCount',gs.player_count,'maxPlayers',gs.max_players,'createdAt',
-      gs.created_at) item FROM game_sessions gs JOIN users u ON u.id=gs.host_user_id WHERE lower(gs.status)=lower(p_status)
+  SELECT jsonb_build_object('items',coalesce(jsonb_agg(item ORDER BY created_at DESC),'[]'::jsonb), 'limit',p_limit,
+    'offset',p_offset,'total',(SELECT count(*) FROM game_sessions WHERE lower(status)=lower(p_status)
+    AND NOT is_private)) INTO result
+    FROM (SELECT gs.created_at,jsonb_build_object('gameId',gs.id,'joinCode',gs.join_code, 'status',lower(gs.status),
+      'hostUserId',gs.host_user_id,'hostName',u.name,'playerCount',gs.player_count, 'maxPlayers',gs.max_players,'createdAt',
+      gs.created_at,'isPrivate',false) item FROM game_sessions gs JOIN users u ON u.id=gs.host_user_id
+      WHERE lower(gs.status)=lower(p_status) AND NOT gs.is_private
       ORDER BY gs.created_at DESC LIMIT p_limit OFFSET p_offset) q;
 END
 $procedure$;
@@ -446,18 +431,19 @@ SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $procedure$
 BEGIN
-  IF lower(p_status) NOT IN('waiting','active','finished') OR p_limit NOT BETWEEN 1 AND 100 OR p_offset<0 THEN
+  IF lower(p_status) NOT IN ('waiting','active','finished') OR p_limit NOT BETWEEN 1 AND 100 OR p_offset<0 THEN
     RAISE EXCEPTION 'Invalid list parameters' USING ERRCODE='22023';
   END IF;
-  SELECT jsonb_build_object('items',coalesce(jsonb_agg(item ORDER BY sort_at DESC),'[]'),'limit',p_limit,'offset',p_offset,
-    'total',(SELECT count(*) FROM player_sessions ps JOIN game_sessions gs ON gs.id=ps.game_id
+  SELECT jsonb_build_object('items',coalesce(jsonb_agg(item ORDER BY sort_at DESC),'[]'::jsonb), 'limit',p_limit,'offset',
+    p_offset,'total',(SELECT count(*) FROM player_sessions ps JOIN game_sessions gs ON gs.id=ps.game_id
     WHERE ps.user_id=p_actor_user_id AND ps.is_active AND lower(gs.status)=lower(p_status))) INTO result
-    FROM (SELECT coalesce(gs.finished_at,gs.started_at,gs.created_at) sort_at,jsonb_build_object('gameId',gs.id,'status',
-      lower(gs.status),'joinCode',gs.join_code,'hostName',(SELECT name FROM users WHERE id=gs.host_user_id),'hostUserId',gs.host_user_id,'playerCount',gs.player_count,'maxPlayers',gs.max_players,'createdAt',gs.created_at,'startedAt',
-      gs.started_at,'finishedAt',gs.finished_at,'myRole',lower(ps.role),'winnerTeam',gr.winner_team) item
-      FROM player_sessions ps JOIN game_sessions gs ON gs.id=ps.game_id LEFT JOIN game_results gr ON gr.game_id=gs.id
-      WHERE ps.user_id=p_actor_user_id AND ps.is_active AND lower(gs.status)=lower(p_status)
-      ORDER BY sort_at DESC LIMIT p_limit OFFSET p_offset) q;
+    FROM (SELECT coalesce(gs.finished_at,gs.started_at,gs.created_at) sort_at, jsonb_build_object('gameId',gs.id,'status',
+      lower(gs.status),'joinCode',gs.join_code, 'hostName',(SELECT name FROM users WHERE id=gs.host_user_id),'hostUserId',
+      gs.host_user_id, 'playerCount',gs.player_count,'maxPlayers',gs.max_players,'isPrivate',gs.is_private, 'createdAt',
+      gs.created_at,'startedAt',gs.started_at,'finishedAt',gs.finished_at, 'myRole',lower(ps.role),'winnerTeam',
+      gr.winner_team) item FROM player_sessions ps JOIN game_sessions gs ON gs.id=ps.game_id LEFT
+      JOIN game_results gr ON gr.game_id=gs.id WHERE ps.user_id=p_actor_user_id AND ps.is_active
+      AND lower(gs.status)=lower(p_status) ORDER BY sort_at DESC LIMIT p_limit OFFSET p_offset) q;
 END
 $procedure$;
 
@@ -1234,6 +1220,53 @@ WITH meta AS (SELECT count(*)::integer player_count FROM player_sessions WHERE g
   ORDER BY player_id),'[]') FROM scored))
 $function$;
 
+-- Назначение: Обновить версию партии.
+-- Как работает: Триггер увеличивает версию при изменении связанных данных в той же транзакции.
+CREATE OR REPLACE FUNCTION game_internal.bump_game_version()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  gid bigint;
+BEGIN
+  IF TG_OP='UPDATE' AND NEW IS NOT DISTINCT FROM OLD THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP='DELETE' THEN
+    gid:=OLD.game_id;
+  ELSE
+    gid:=NEW.game_id;
+  END IF;
+  UPDATE game_sessions
+    SET state_version=state_version+1,state_changed_at=clock_timestamp()
+    WHERE id=gid;
+  IF TG_OP='DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
+-- Назначение: Обновить версию комнаты.
+-- Как работает: Триггер увеличивает версию при изменении статуса, состава или видимости комнаты.
+CREATE OR REPLACE FUNCTION game_internal.bump_session_version()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF (NEW.status,NEW.player_count,NEW.max_players,NEW.host_user_id,NEW.is_private) IS DISTINCT FROM (OLD.status,
+    OLD.player_count,OLD.max_players,OLD.host_user_id,OLD.is_private) THEN
+    NEW.state_version:=OLD.state_version+1;
+    NEW.state_changed_at:=clock_timestamp();
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
 -- Назначение: Сохранить итоговый счёт команд.
 -- Как работает: Вызывает расчёт очков и записывает итоговые значения для завершения партии.
 CREATE OR REPLACE PROCEDURE game_internal.calculate_team_scores(IN p_game_id bigint)
@@ -1465,31 +1498,57 @@ $procedure$;
 
 -- Назначение: Добрать карты в руку игрока.
 -- Как работает: При нехватке колоды возвращает сброс и снимает честь, затем переносит верхние карты в руку и пишет событие.
--- Назначение: Добрать карты и записать фактически выданное количество.
--- Как работает: При нехватке колоды перемешивает сброс и проверяет честь;
--- после завершения партии добор прекращается. ROW_COUNT отражает реальный добор.
-CREATE OR REPLACE PROCEDURE game_internal.draw_cards(IN p_game_id bigint, IN p_player_id bigint, IN p_card_count integer, IN p_source_code text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE v_missing integer; v_drawn integer;
+CREATE OR REPLACE PROCEDURE game_internal.draw_cards(
+  IN p_game_id bigint,
+  IN p_player_id bigint,
+  IN p_card_count integer,
+  IN p_source_code text
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $procedure$
+DECLARE
+  v_missing integer;
+  v_drawn integer;
 BEGIN
-  IF p_card_count<0 THEN RAISE EXCEPTION 'card_count cannot be negative' USING ERRCODE='22023'; END IF;
-  IF EXISTS(SELECT 1 FROM game_sessions WHERE id=p_game_id AND status='Finished') THEN RETURN; END IF;
-  SELECT greatest(0,p_card_count-count(*)) INTO v_missing FROM card_instances WHERE game_id=p_game_id AND location='Deck';
-  IF v_missing>0 THEN
-    UPDATE card_instances SET location='Deck',holder_player_id=NULL WHERE game_id=p_game_id AND location='Discard';
-    WITH shuffled AS (SELECT id,row_number() OVER(ORDER BY random()) pos FROM card_instances WHERE game_id=p_game_id AND location='Deck')
-    UPDATE card_instances ci SET position=s.pos FROM shuffled s WHERE ci.id=s.id;
-    UPDATE player_sessions SET honor_tokens=greatest(0,honor_tokens-1) WHERE game_id=p_game_id AND is_active;
-    CALL game_internal.check_game_finished(p_game_id,NULL,'honor_depleted');
-    IF EXISTS(SELECT 1 FROM game_sessions WHERE id=p_game_id AND status='Finished') THEN RETURN; END IF;
+  IF p_card_count<0 THEN
+    RAISE EXCEPTION 'card_count cannot be negative' USING ERRCODE='22023';
   END IF;
-  WITH picked AS (SELECT id FROM card_instances WHERE game_id=p_game_id AND location='Deck' ORDER BY position NULLS LAST LIMIT p_card_count FOR UPDATE)
-  UPDATE card_instances SET location='Hand',holder_player_id=p_player_id,position=NULL WHERE id IN (SELECT id FROM picked);
+  IF EXISTS(SELECT 1 FROM game_sessions WHERE id=p_game_id AND status='Finished') THEN
+    RETURN;
+  END IF;
+  SELECT greatest(0,p_card_count-count(*)) INTO v_missing
+    FROM card_instances
+    WHERE game_id=p_game_id AND location='Deck';
+  IF v_missing>0 THEN
+    UPDATE card_instances
+      SET location='Deck',holder_player_id=NULL
+      WHERE game_id=p_game_id AND location='Discard';
+    WITH shuffled AS (SELECT id,row_number() OVER(ORDER BY random()) pos FROM card_instances WHERE game_id=p_game_id
+      AND location='Deck') UPDATE card_instances ci
+      SET position=s.pos
+      FROM shuffled s
+      WHERE ci.id=s.id;
+    UPDATE player_sessions
+      SET honor_tokens=greatest(0,honor_tokens-1)
+      WHERE game_id=p_game_id AND is_active;
+    CALL game_internal.check_game_finished(p_game_id,NULL,'honor_depleted');
+    IF EXISTS(SELECT 1 FROM game_sessions WHERE id=p_game_id AND status='Finished') THEN
+      RETURN;
+    END IF;
+  END IF;
+  WITH picked AS (SELECT id FROM card_instances WHERE game_id=p_game_id AND location='Deck'
+    ORDER BY position NULLS LAST LIMIT p_card_count FOR UPDATE) UPDATE card_instances
+    SET location='Hand',holder_player_id=p_player_id,position=NULL
+    WHERE id IN (SELECT id FROM picked);
   GET DIAGNOSTICS v_drawn = ROW_COUNT;
   IF v_drawn>0 THEN
-    INSERT INTO game_actions(game_id,player_id,type,payload) VALUES(p_game_id,p_player_id,'draw',jsonb_build_object('count',v_drawn,'source',p_source_code));
+    INSERT INTO game_actions(game_id,player_id,type,payload)
+      VALUES(p_game_id,p_player_id,'draw',jsonb_build_object('count',v_drawn,'source',p_source_code));
   END IF;
-END $$;
+END
+$procedure$;
 
 -- Назначение: Поставить решение игрока в очередь.
 -- Как работает: Сохраняет вид, допустимые ответы, ответ по умолчанию, место в очереди и параметры эффекта.
@@ -1628,6 +1687,113 @@ BEGIN
 END
 $procedure$;
 
+-- Назначение: Собрать снимок партии.
+-- Как работает: Проверяет участие и собирает доступное игроку состояние. Публичная обёртка добавляет версию снимка.
+CREATE OR REPLACE PROCEDURE game_internal.get_state_snapshot(IN p_game_id bigint, IN p_actor_user_id bigint, OUT result jsonb)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $procedure$
+DECLARE
+  me bigint;
+  game_status text;
+BEGIN
+  me:=game_internal.require_player(p_game_id,p_actor_user_id);
+  SELECT lower(gs.status) INTO game_status
+    FROM game_sessions gs
+    WHERE gs.id=p_game_id;
+  SELECT jsonb_build_object( 'gameId',p_game_id, 'status',game_status, 'serverTime',CURRENT_TIMESTAMP, 'me',(
+    SELECT jsonb_build_object( 'playerId',ps.id,'userId',ps.user_id,'seatPosition',ps.seat_position, 'role',lower(ps.role),
+    'characterId',ps.character_id, 'characterName',(SELECT name FROM characters WHERE id=ps.character_id), 'honorTokens',
+    ps.honor_tokens,'resilience',ps.resilience_current, 'hand',coalesce((
+    SELECT jsonb_agg(jsonb_build_object( 'cardInstanceId',ci.id,'cardId',c.id,'name',c.name,'type',lower(c.type),
+    'effectCode',c.effect_code)) FROM card_instances ci JOIN cards c ON c.id=ci.card_id WHERE ci.holder_player_id=ps.id
+    AND ci.location='Hand'),'[]'::jsonb)) FROM player_sessions ps WHERE ps.id=me), 'players',(
+    SELECT coalesce(jsonb_agg(jsonb_build_object( 'playerId',ps.id,'userId',ps.user_id,'name',u.name,'seatPosition',
+    ps.seat_position, 'role',CASE WHEN ps.is_revealed OR game_status='finished' THEN lower(ps.role) ELSE NULL END,
+    'characterId',ps.character_id,'characterName',(SELECT name FROM characters WHERE id=ps.character_id), 'honorTokens',
+    ps.honor_tokens,'resilience',ps.resilience_current, 'handCount',(SELECT count(*) FROM card_instances
+    WHERE holder_player_id=ps.id AND location='Hand'), 'table',coalesce((
+    SELECT jsonb_agg(jsonb_build_object( 'cardInstanceId',ci.id,'cardId',c.id,'name',c.name,'effectCode',c.effect_code)
+    ORDER BY ci.id) FROM card_instances ci JOIN cards c ON c.id=ci.card_id WHERE ci.holder_player_id=ps.id
+    AND ci.location='Table'),'[]'::jsonb) ) ORDER BY ps.seat_position),'[]'::jsonb) FROM player_sessions ps
+    JOIN users u ON u.id=ps.user_id WHERE ps.game_id=p_game_id AND ps.is_active), 'turn',(
+    SELECT jsonb_build_object( 'turnId',t.id,'playerId',t.player_id,'number',t.turn_number, 'phase',CASE
+    WHEN t.phase='WaitingReaction' THEN 'waiting_reaction' ELSE lower(t.phase) END, 'actionSecondsRemaining',CASE
+    WHEN t.phase IN ('Play','Discard') AND game_status='active' THEN greatest(0,ceil(extract(epoch
+    FROM t.deadline_at-CURRENT_TIMESTAMP))::integer) ELSE NULL END, 'endRequested',t.end_requested) FROM turns t
+    WHERE t.game_id=p_game_id AND t.ended_at IS NULL ORDER BY t.turn_number DESC LIMIT 1), 'requiresResponse',EXISTS(
+    SELECT 1 FROM pending_decisions d WHERE d.game_id=p_game_id AND d.player_id=me AND d.status='Active'), 'decision',(
+    SELECT jsonb_build_object( 'decisionId',d.id,'kind',d.kind,'allowedChoices',d.allowed_choices, 'secondsRemaining',
+    greatest(0,ceil(extract(epoch FROM d.deadline_at-CURRENT_TIMESTAMP))::integer), 'sourcePlayerId',e.source_player_id,
+    'sourcePlayerName',source_user.name, 'cardInstanceId',e.card_instance_id,'cardName',c.name,'effectCode',e.effect_code,
+    'payload',d.payload) FROM pending_decisions d JOIN pending_effects e ON e.id=d.effect_id
+    JOIN player_sessions source_player ON source_player.id=e.source_player_id
+    JOIN users source_user ON source_user.id=source_player.user_id JOIN card_instances ci ON ci.id=e.card_instance_id
+    JOIN cards c ON c.id=ci.card_id WHERE d.game_id=p_game_id AND d.player_id=me AND d.status='Active'
+    ORDER BY d.queue_position LIMIT 1) ) INTO result;
+  -- Public room metadata survives refresh, host transfer, and direct lobby links.
+  result := result || (SELECT jsonb_build_object('joinCode',join_code,'hostUserId',host_user_id,
+    'maxPlayers',max_players,'playerCount',player_count,'createdAt',created_at) FROM game_sessions WHERE id=p_game_id);
+  result := jsonb_set(result,'{me}',(result->'me') || (
+    SELECT jsonb_build_object('characterCode',ch.ability_code,'abilityDescription',ch.ability_description,
+      'maxResilience',ch.base_resilience,'roleVariant',ps.role_variant,
+      'weaponLimit',1+(SELECT count(*) FROM card_instances ci JOIN cards c ON c.id=ci.card_id
+        WHERE ci.holder_player_id=me AND ci.location='Table' AND c.effect_code='focus'))
+    FROM player_sessions ps LEFT JOIN characters ch ON ch.id=ps.character_id WHERE ps.id=me));
+  result := jsonb_set(result,'{players}',(SELECT coalesce(jsonb_agg(item || jsonb_build_object(
+    'characterCode',ch.ability_code,'abilityDescription',ch.ability_description,'maxResilience',ch.base_resilience,
+    'roleVariant',CASE WHEN item->>'role' IS NOT NULL THEN ps.role_variant ELSE NULL END) ORDER BY ps.seat_position),'[]')
+    FROM jsonb_array_elements(result->'players') item JOIN player_sessions ps ON ps.id=(item->>'playerId')::bigint
+    LEFT JOIN characters ch ON ch.id=ps.character_id));
+  IF result->'turn' <> 'null'::jsonb THEN
+    result := jsonb_set(result,'{turn}',(result->'turn') || jsonb_build_object('weaponsPlayed',
+      (SELECT weapons_played FROM turns WHERE id=(result->'turn'->>'turnId')::bigint)));
+  END IF;
+  result := jsonb_set(result,'{me,hand}',(SELECT coalesce(jsonb_agg(item || jsonb_build_object(
+    'attackDifficulty',cw.attack_difficulty,'wounds',cw.wounds)),'[]') FROM jsonb_array_elements(result->'me'->'hand') item
+    LEFT JOIN card_weapons cw ON cw.card_id=(item->>'cardId')::bigint));
+  result := result || jsonb_build_object(
+    'deckCount',(SELECT count(*) FROM card_instances WHERE game_id=p_game_id AND location='Deck'),
+    'discardCount',(SELECT count(*) FROM card_instances WHERE game_id=p_game_id AND location='Discard'),
+    'discardTop',(SELECT jsonb_build_object('cardInstanceId',ci.id,'cardId',c.id,'name',c.name,'effectCode',c.effect_code,'type',lower(c.type))
+      FROM card_instances ci JOIN cards c ON c.id=ci.card_id WHERE ci.game_id=p_game_id AND ci.location='Discard'
+      AND ci.discard_order IS NOT NULL ORDER BY ci.discard_order DESC LIMIT 1),
+    'publicEffect',(SELECT jsonb_build_object('effectId',e.id,'effectCode',e.effect_code,'sourcePlayerId',e.source_player_id,
+      'targetPlayerId',e.payload->'targetPlayerId','status',lower(e.status),'cardInstanceId',e.card_instance_id,
+      'cardName',c.name,'cardType',lower(c.type),'resolvedAt',e.resolved_at,'decisions',(SELECT coalesce(jsonb_agg(jsonb_build_object(
+        'playerId',d.player_id,'status',lower(d.status),'choice',d.choice,'responseCardCode',response_card.effect_code,'responseCardInstanceId',d.chosen_card_instance_id)
+        ORDER BY d.queue_position),'[]') FROM pending_decisions d
+        LEFT JOIN card_instances response_ci ON response_ci.id=d.chosen_card_instance_id
+        LEFT JOIN cards response_card ON response_card.id=response_ci.card_id WHERE d.effect_id=e.id))
+      FROM pending_effects e JOIN card_instances ci ON ci.id=e.card_instance_id JOIN cards c ON c.id=ci.card_id
+      WHERE e.game_id=p_game_id AND e.created_at >= coalesce((SELECT created_at FROM turns
+        WHERE game_id=p_game_id AND ended_at IS NULL ORDER BY turn_number DESC LIMIT 1),'-infinity')
+      ORDER BY e.id DESC LIMIT 1));
+
+  -- Public draw receipts contain counts only, never opponents' card identities.
+  result := result || jsonb_build_object('recentDraws', (
+    SELECT coalesce(jsonb_agg(item ORDER BY event_id),'[]'::jsonb)
+    FROM (SELECT ga.id event_id,jsonb_build_object('eventId',ga.id,'playerId',ga.player_id,
+      'count',(ga.payload->>'count')::integer,'source',ga.payload->>'source','createdAt',ga.created_at) item
+      FROM game_actions ga WHERE ga.game_id=p_game_id AND ga.type='draw'
+      ORDER BY ga.id DESC LIMIT 64) draws));
+
+  -- Safe public resource events: exact counter deltas and honor transfer endpoints.
+  result := result || jsonb_build_object('recentResourceEvents', (
+    SELECT coalesce(jsonb_agg(item ORDER BY event_id),'[]'::jsonb)
+    FROM (SELECT ga.id event_id,jsonb_build_object('eventId',ga.id,'playerId',ga.player_id,
+      'type',ga.type,'createdAt',ga.created_at,'payload',CASE WHEN ga.type='resource_change' THEN
+        jsonb_build_object('resource',ga.payload->'resource','before',ga.payload->'before',
+          'after',ga.payload->'after','delta',ga.payload->'delta')
+        ELSE jsonb_build_object('fromPlayerId',ga.payload->'fromPlayerId','toPlayerId',ga.payload->'toPlayerId',
+          'amount',ga.payload->'amount','reason',ga.payload->'reason') END) item
+      FROM game_actions ga WHERE ga.game_id=p_game_id AND ga.type IN('resource_change','honor_transfer')
+      ORDER BY ga.id DESC LIMIT 64) events));
+
+END
+$procedure$;
+
 -- Назначение: Подготовить новую партию.
 -- Как работает: Назначает роли и персонажей, собирает и раздаёт колоду, меняет статус на Active и начинает ход Сёгуна.
 CREATE OR REPLACE PROCEDURE game_internal.initialize_game(IN p_game_id bigint)
@@ -1654,6 +1820,52 @@ BEGIN
     FROM player_sessions
     WHERE game_id=p_game_id AND role='Shogun';
   CALL game_internal.begin_turn(p_game_id,v_shogun);
+END
+$procedure$;
+
+-- Назначение: Добавить игрока в ожидающую комнату.
+-- Как работает: Внутренняя процедура проверяет свободное место и запускает заполненную партию. Проверка кода выполняется в публичной обёртке.
+CREATE OR REPLACE PROCEDURE game_internal.join_game(IN p_game_id bigint, IN p_actor_user_id bigint, OUT result jsonb)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $procedure$
+DECLARE
+  g game_sessions%ROWTYPE;
+  pid bigint;
+  seat smallint;
+BEGIN
+  SELECT * INTO g
+    FROM game_sessions
+    WHERE id=p_game_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Game not found' USING ERRCODE='P0002';
+  END IF;
+  IF g.status<>'Waiting' OR g.player_count>=g.max_players THEN
+    RAISE EXCEPTION 'Game cannot be joined' USING ERRCODE='P0001';
+  END IF;
+  IF EXISTS(SELECT 1 FROM player_sessions WHERE game_id=p_game_id AND user_id=p_actor_user_id) THEN
+    RAISE EXCEPTION 'Already joined' USING ERRCODE='23505';
+  END IF;
+  SELECT s INTO seat
+    FROM generate_series(1,g.max_players) s
+    WHERE NOT EXISTS(SELECT 1 FROM player_sessions WHERE game_id=p_game_id AND seat_position=s)
+    ORDER BY s
+    LIMIT 1;
+  INSERT INTO player_sessions(game_id,user_id,seat_position,honor_tokens,resilience_current,is_revealed,is_reacted,
+    is_active,joined_at)
+    VALUES(p_game_id,p_actor_user_id,seat,4,0,false,false,true,CURRENT_TIMESTAMP)
+    RETURNING id INTO pid;
+  UPDATE game_sessions
+    SET player_count=player_count+1
+    WHERE id=p_game_id
+    RETURNING * INTO g;
+  IF g.player_count=g.max_players THEN
+    CALL game_internal.initialize_game(p_game_id);
+  END IF;
+  result:=jsonb_build_object('gameId',p_game_id,'playerId',pid,'seatPosition',seat,'status',CASE
+    WHEN g.player_count=g.max_players THEN 'active' ELSE 'waiting' END,'playerCount',g.player_count,'autoStarted',
+    g.player_count=g.max_players);
 END
 $procedure$;
 
@@ -1725,6 +1937,109 @@ BEGIN
   CALL game_internal.finish_turn(p_game_id,p_turn_id);
 END
 $procedure$;
+
+-- Назначение: Записать перемещение карты.
+-- Как работает: Назначает порядок сброса и фиксирует открытие свойства.
+CREATE OR REPLACE FUNCTION game_internal.record_public_card_move()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NEW.location='Discard' AND (TG_OP='INSERT' OR OLD.location IS DISTINCT FROM NEW.location) THEN
+    NEW.discard_order:=nextval('game_internal.discard_order_seq');
+  ELSIF NEW.location<>'Discard' THEN
+    NEW.discard_order:=NULL;
+  END IF;
+  IF NEW.location='Table' AND (TG_OP='INSERT' OR OLD.location IS DISTINCT FROM NEW.location) THEN
+    INSERT INTO game_actions(game_id,player_id,type,payload)
+      VALUES(NEW.game_id,NEW.holder_player_id,'property', jsonb_build_object('effectCode',(SELECT effect_code FROM cards
+        WHERE id=NEW.card_id)));
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
+-- Назначение: Записать решение игрока.
+-- Как работает: При завершении или истечении ответа добавляет публичное событие.
+CREATE OR REPLACE FUNCTION game_internal.record_public_decision()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NEW.status IN ('Resolved','Expired') AND OLD.status IS DISTINCT FROM NEW.status THEN
+    INSERT INTO game_actions(game_id,player_id,type,payload)
+      VALUES(NEW.game_id,NEW.player_id,'decision', jsonb_build_object('reason',CASE WHEN NEW.status='Expired'
+        THEN 'timeout' ELSE NEW.choice END));
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
+-- Назначение: Записать розыгрыш карты.
+-- Как работает: Добавляет в журнал открытый код эффекта и идентификатор цели.
+CREATE OR REPLACE FUNCTION game_internal.record_public_effect()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  INSERT INTO game_actions(game_id,player_id,type,payload)
+    VALUES(NEW.game_id,NEW.source_player_id,'card_played', jsonb_build_object('effectCode',NEW.effect_code,
+      'targetPlayerId',NEW.payload->'targetPlayerId'));
+  RETURN NEW;
+END
+$function$;
+
+-- Назначение: Записать смену хода.
+-- Как работает: Фиксирует начало и завершение хода в журнале.
+CREATE OR REPLACE FUNCTION game_internal.record_public_turn()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF TG_OP='INSERT' THEN
+    INSERT INTO game_actions(game_id,player_id,type,payload)
+      VALUES(NEW.game_id,NEW.player_id,'turn_start','{}');
+  ELSIF OLD.ended_at IS NULL AND NEW.ended_at IS NOT NULL THEN
+    INSERT INTO game_actions(game_id,player_id,type,payload)
+      VALUES(NEW.game_id,NEW.player_id,'turn_end','{}');
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
+-- Назначение: Записать изменение ресурсов.
+-- Как работает: Сохраняет изменение чести или стойкости для отображения и анимаций.
+CREATE OR REPLACE FUNCTION game_internal.record_resource_change()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NOT EXISTS(SELECT 1 FROM game_sessions WHERE id=NEW.game_id AND status='Active') THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.resilience_current IS DISTINCT FROM OLD.resilience_current THEN
+    INSERT INTO game_actions(game_id,player_id,type,payload)
+      VALUES(NEW.game_id,NEW.id,'resource_change', jsonb_build_object('resource','resilience','before',
+        OLD.resilience_current,'after',NEW.resilience_current, 'delta',NEW.resilience_current-OLD.resilience_current));
+  END IF;
+  IF NEW.honor_tokens IS DISTINCT FROM OLD.honor_tokens THEN
+    INSERT INTO game_actions(game_id,player_id,type,payload)
+      VALUES(NEW.game_id,NEW.id,'resource_change', jsonb_build_object('resource','honor','before',OLD.honor_tokens,'after',
+        NEW.honor_tokens, 'delta',NEW.honor_tokens-OLD.honor_tokens));
+  END IF;
+  RETURN NEW;
+END
+$function$;
 
 -- Назначение: Восстановить обескровленного игрока.
 -- Как работает: Если стойкость равна нулю, возвращает её к базовому значению персонажа.
@@ -2017,100 +2332,3 @@ BEGIN
   END IF;
 END
 $procedure$;
-
-
--- Public history intentionally excludes hidden card IDs and random selections.
-CREATE OR REPLACE PROCEDURE game_api.list_events(IN p_game_id bigint, IN p_actor_user_id bigint,
- IN p_limit integer, IN p_offset integer, OUT result jsonb)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
-BEGIN
- PERFORM game_internal.require_player(p_game_id,p_actor_user_id);
- SELECT jsonb_build_object('items',coalesce(jsonb_agg(item ORDER BY event_id DESC),'[]'),
- 'limit',p_limit,'offset',p_offset,'total',(SELECT count(*) FROM game_actions WHERE game_id=p_game_id)) INTO result
- FROM (SELECT ga.id event_id,jsonb_build_object('id',ga.id,'type',ga.type,'playerId',ga.player_id,
- 'createdAt',ga.created_at,'payload',jsonb_strip_nulls(jsonb_build_object('count',ga.payload->'count',
- 'fromPlayerId',ga.payload->'fromPlayerId','toPlayerId',ga.payload->'toPlayerId',
- 'sourcePlayerId',ga.payload->'sourcePlayerId','targetPlayerId',ga.payload->'targetPlayerId',
- 'effectCode',ga.payload->'effectCode','reason',ga.payload->'reason'))) item
- FROM game_actions ga WHERE ga.game_id=p_game_id ORDER BY ga.id DESC LIMIT p_limit OFFSET p_offset) q;
-END $$;
-GRANT EXECUTE ON PROCEDURE game_api.list_events(bigint,bigint,integer,integer) TO samurai_app;
-
-
--- Only the discard pile has a public chronological order.
-ALTER TABLE card_instances ADD COLUMN discard_order bigint NULL;
-CREATE SEQUENCE game_internal.discard_order_seq AS bigint;
-CREATE OR REPLACE FUNCTION game_internal.record_public_card_move() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
-BEGIN
- IF NEW.location='Discard' AND (TG_OP='INSERT' OR OLD.location IS DISTINCT FROM NEW.location) THEN
-  NEW.discard_order:=nextval('game_internal.discard_order_seq');
- ELSIF NEW.location<>'Discard' THEN NEW.discard_order:=NULL;
- END IF;
- IF NEW.location='Table' AND (TG_OP='INSERT' OR OLD.location IS DISTINCT FROM NEW.location) THEN
-  INSERT INTO game_actions(game_id,player_id,type,payload) VALUES(NEW.game_id,NEW.holder_player_id,'property',
-   jsonb_build_object('effectCode',(SELECT effect_code FROM cards WHERE id=NEW.card_id)));
- END IF;
- RETURN NEW;
-END $$;
-CREATE TRIGGER public_card_move BEFORE INSERT OR UPDATE ON card_instances FOR EACH ROW EXECUTE FUNCTION game_internal.record_public_card_move();
-CREATE OR REPLACE FUNCTION game_internal.record_public_effect() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
-BEGIN
- INSERT INTO game_actions(game_id,player_id,type,payload) VALUES(NEW.game_id,NEW.source_player_id,'card_played',
- jsonb_build_object('effectCode',NEW.effect_code,'targetPlayerId',NEW.payload->'targetPlayerId'));
- RETURN NEW;
-END $$;
-CREATE TRIGGER public_effect AFTER INSERT ON pending_effects FOR EACH ROW EXECUTE FUNCTION game_internal.record_public_effect();
-CREATE OR REPLACE FUNCTION game_internal.record_public_decision() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
-BEGIN
- IF NEW.status IN ('Resolved','Expired') AND OLD.status IS DISTINCT FROM NEW.status THEN
- INSERT INTO game_actions(game_id,player_id,type,payload) VALUES(NEW.game_id,NEW.player_id,'decision',
- jsonb_build_object('reason',CASE WHEN NEW.status='Expired' THEN 'timeout' ELSE NEW.choice END));
- END IF;
- RETURN NEW;
-END $$;
-CREATE TRIGGER public_decision AFTER UPDATE ON pending_decisions FOR EACH ROW EXECUTE FUNCTION game_internal.record_public_decision();
-CREATE OR REPLACE FUNCTION game_internal.record_public_turn() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
-BEGIN
- IF TG_OP='INSERT' THEN
- INSERT INTO game_actions(game_id,player_id,type,payload) VALUES(NEW.game_id,NEW.player_id,'turn_start','{}');
- ELSIF OLD.ended_at IS NULL AND NEW.ended_at IS NOT NULL THEN
- INSERT INTO game_actions(game_id,player_id,type,payload) VALUES(NEW.game_id,NEW.player_id,'turn_end','{}');
- END IF;
- RETURN NEW;
-END $$;
-CREATE TRIGGER public_turn AFTER INSERT OR UPDATE ON turns FOR EACH ROW EXECUTE FUNCTION game_internal.record_public_turn();
-UPDATE characters SET ability_description='Получает на 1 рану меньше от оружия, минимум 1.' WHERE ability_code='gintiyo';
--- Browser numeric contracts deliberately limit generated bigint IDs to exact JS integers.
-DO $$ DECLARE seq record; BEGIN
- FOR seq IN SELECT schemaname,sequencename FROM pg_sequences WHERE schemaname='public' AND data_type='bigint'::regtype LOOP
- EXECUTE format('ALTER SEQUENCE %I.%I MAXVALUE 9007199254740991',seq.schemaname,seq.sequencename);
- END LOOP;
-END $$;
-
--- Назначение: Записать фактическую потерю/получение чести и стойкости.
--- Как работает: AFTER UPDATE сравнивает OLD/NEW, не меняет игровые правила.
--- Начальная раздача в Waiting не создаёт события; изменения активной партии публичны.
-CREATE OR REPLACE FUNCTION game_internal.record_resource_change() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-BEGIN
-  IF NOT EXISTS(SELECT 1 FROM game_sessions WHERE id=NEW.game_id AND status='Active') THEN RETURN NEW; END IF;
-  IF NEW.resilience_current IS DISTINCT FROM OLD.resilience_current THEN
-    INSERT INTO game_actions(game_id,player_id,type,payload) VALUES(NEW.game_id,NEW.id,'resource_change',
-      jsonb_build_object('resource','resilience','before',OLD.resilience_current,'after',NEW.resilience_current,
-        'delta',NEW.resilience_current-OLD.resilience_current));
-  END IF;
-  IF NEW.honor_tokens IS DISTINCT FROM OLD.honor_tokens THEN
-    INSERT INTO game_actions(game_id,player_id,type,payload) VALUES(NEW.game_id,NEW.id,'resource_change',
-      jsonb_build_object('resource','honor','before',OLD.honor_tokens,'after',NEW.honor_tokens,
-        'delta',NEW.honor_tokens-OLD.honor_tokens));
-  END IF;
-  RETURN NEW;
-END $$;
-DROP TRIGGER IF EXISTS player_resource_change ON player_sessions;
-CREATE TRIGGER player_resource_change AFTER UPDATE OF resilience_current,honor_tokens ON player_sessions
-  FOR EACH ROW EXECUTE FUNCTION game_internal.record_resource_change();
-

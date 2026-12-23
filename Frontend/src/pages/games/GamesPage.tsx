@@ -1,6 +1,6 @@
 import { polling } from '../../app/config';
-import { useEffect, useState, type ReactNode } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { CircleHelp, RefreshCw } from 'lucide-react';
 import { IconButton } from '../../shared/ui/index';
 import { JoinByCodeForm } from '../../features/rooms/components/RoomForms';
 import { roomsApi } from '../../features/rooms/api/roomsApi';
@@ -14,6 +14,8 @@ import { PageLayout } from '../../app/layout/PageLayout';
 import { RoomRow } from '../../features/rooms/components/RoomRow';
 import { LIMIT } from '../../features/rooms/components/RoomPager';
 import { Pager } from '../../features/rooms/components/RoomPager';
+import { GameOnboarding } from '../../features/game/components/GameOnboarding';
+import { hasSeenOnboarding, markOnboardingSeen } from '../../features/game/model/onboarding';
 
 export function GamesPage() {
   return <GamesScreen />;
@@ -22,6 +24,8 @@ export function GamesPage() {
 export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
   const session = useSession(),
     { initial: initialAuth, initialGamesConsumed, consumeInitialGames } = session;
+  const [guideOpen, setGuideOpen] = useState(false);
+  const guideChecked = useRef(false);
   const [page, setPage] = useState(1),
     [changedPage, setChangedPage] = useState(false),
     [minePage, setMinePage] = useState(1),
@@ -59,9 +63,22 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
     },
     polling.listMs,
   );
+  useEffect(() => {
+    if (guideChecked.current || (!mine.data && !mine.error)) return;
+    guideChecked.current = true;
+    if (
+      mine.data &&
+      session.user &&
+      !hasSeenOnboarding(session.user.id) &&
+      !mine.data.active.items.length
+    )
+      setGuideOpen(true);
+  }, [mine.data, mine.error, session.user]);
   const myRooms = [...(mine.data?.waiting.items ?? []), ...(mine.data?.active.items ?? [])];
-  const join = async (room: Room) => {
-    const result = await command.run(() => roomsApi.join(room.gameId));
+  const join = async (room: Room, byCode = false) => {
+    const result = await command.run(() =>
+      byCode ? roomsApi.joinByCode(room.joinCode) : roomsApi.join(room.gameId),
+    );
     if (result) navigate(`/games/${room.gameId}${result.status === 'active' ? '' : '/lobby'}`);
     else {
       void rooms.reload();
@@ -73,14 +90,17 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
     <PageLayout
       title="Доступные игры"
       actions={
-        <IconButton
-          icon={RefreshCw}
-          label="Обновить игры"
-          onClick={() => {
-            void rooms.reload();
-            void mine.reload();
-          }}
-        />
+        <div className="page-heading-actions">
+          <IconButton icon={CircleHelp} label="Как играть" onClick={() => setGuideOpen(true)} />
+          <IconButton
+            icon={RefreshCw}
+            label="Обновить игры"
+            onClick={() => {
+              void rooms.reload();
+              void mine.reload();
+            }}
+          />
+        </div>
       }
     >
       <p className="app-subtitle">Найдите комнату по коду или присоединитесь к открытой партии.</p>
@@ -103,7 +123,7 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
             room={found}
             own={myRooms.some((r) => r.gameId === found.gameId)}
             busy={command.busy || found.status !== 'waiting'}
-            onJoin={join}
+            onJoin={(room) => void join(room, true)}
           />
         </section>
       )}
@@ -151,7 +171,14 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
           }}
         />
       </section>
-      {overlay}
+      {!guideOpen && (mine.data || mine.error) && overlay}
+      <GameOnboarding
+        open={guideOpen}
+        onClose={() => {
+          if (session.user) markOnboardingSeen(session.user.id);
+          setGuideOpen(false);
+        }}
+      />
     </PageLayout>
   );
 }

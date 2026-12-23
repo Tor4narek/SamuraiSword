@@ -7,7 +7,7 @@ public sealed record RegisterRequest(string Login, string Name, string Password)
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record LoginRequest(string Login, string Password);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record CreateGameRequest(short MaxPlayers);
+public sealed record CreateGameRequest(short MaxPlayers, bool IsPrivate = false);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record WeaponRequest(long CardInstanceId, long TargetPlayerId);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

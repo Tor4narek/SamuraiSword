@@ -7,6 +7,9 @@ public sealed class GameSession
     public long Id { get; set; }
     public long HostUserId { get; set; }
     public required string JoinCode { get; set; }
+    public bool IsPrivate { get; set; }
+    public long StateVersion { get; set; }
+    public DateTimeOffset StateChangedAt { get; set; }
     public GameStatus Status { get; set; }
     public short PlayerCount { get; set; }
     public short MaxPlayers { get; set; }

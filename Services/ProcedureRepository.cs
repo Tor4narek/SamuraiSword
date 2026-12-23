@@ -22,6 +22,7 @@ public sealed class ProcedureRepository(NpgsqlDataSource dataSource)
     }
 
     public static NpgsqlParameter Text(string? value) => Parameter(NpgsqlDbType.Text, value);
+    public static NpgsqlParameter Boolean(bool value) => Parameter(NpgsqlDbType.Boolean, value);
     public static NpgsqlParameter Varchar(string value) => Parameter(NpgsqlDbType.Varchar, value);
     public static NpgsqlParameter Bigint(long? value) => Parameter(NpgsqlDbType.Bigint, value);
     public static NpgsqlParameter Integer(int value) => Parameter(NpgsqlDbType.Integer, value);

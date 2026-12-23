@@ -4,6 +4,7 @@ import { Button } from '../../../../shared/ui/index';
 import { Dialog, DialogFooter } from '../../../../shared/ui/Dialog';
 import { GameCardBack, GameCardFace } from '../../../cards/components/GameCardFace';
 import { cardFace } from '../../model/selectors';
+import { russianPlural } from '../../../../shared/lib/russianNumbers';
 
 type Selection = { targetZone: 'hand' | 'table'; targetCardInstanceId?: number };
 export function GeishaDialog({
@@ -63,7 +64,9 @@ export function GeishaDialog({
               </div>
               <strong>Из руки</strong>
               <span>
-                {target.handCount ? `${target.handCount} закрытых карт` : 'В руке нет карт'}
+                {target.handCount
+                  ? `${target.handCount} ${russianPlural(target.handCount, ['закрытая карта', 'закрытые карты', 'закрытых карт'])}`
+                  : 'В руке нет карт'}
               </span>
             </button>
             <button

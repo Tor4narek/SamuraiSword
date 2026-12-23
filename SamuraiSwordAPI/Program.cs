@@ -2,6 +2,8 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -38,6 +40,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
     };
 });
 builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy<string>("invite-codes", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirstValue("sub") ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -83,6 +92,7 @@ app.Use(async (context, next) =>
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" })).ExcludeFromDescription();
@@ -117,13 +127,20 @@ api.MapGet("/games/by-code/{joinCode}", async (string joinCode, GameService game
     if (joinCode.Length != 6) throw new ArgumentException("joinCode must contain 6 characters.");
     var game = await games.FindByCodeAsync(joinCode, ct);
     return game is null ? Results.NotFound(new { code = "NOT_FOUND", message = "Game not found." }) : Results.Json(game.Value);
-}).WithTags("Games");
+}).WithTags("Games").RequireRateLimiting("invite-codes");
 
 api.MapPost("/games", async (HttpContext http, CreateGameRequest body, GameService games, CancellationToken ct) =>
 {
     if (body.MaxPlayers is < 4 or > 7) throw new ArgumentException("maxPlayers must be between 4 and 7.");
-    return Results.Json(await games.CreateAsync(Actor(http), body.MaxPlayers, ct), statusCode: 201);
+    return Results.Json(await games.CreateAsync(Actor(http), body.MaxPlayers, body.IsPrivate, ct), statusCode: 201);
 }).WithTags("Games");
+
+api.MapPost("/games/by-code/{joinCode}/join", async (string joinCode, HttpContext http, GameService games, CancellationToken ct) =>
+{
+    if (joinCode.Length != 6 || !joinCode.All(char.IsAsciiLetterOrDigit))
+        throw new ArgumentException("joinCode must contain 6 letters or digits.");
+    return Results.Json(await games.JoinByCodeAsync(joinCode, Actor(http), ct));
+}).WithTags("Games").RequireRateLimiting("invite-codes");
 api.MapPost("/games/{gameId:long}/join", async (long gameId, HttpContext http, GameService games, CancellationToken ct) =>
     Results.Json(await games.JoinAsync(Positive(gameId), Actor(http), ct))).WithTags("Games");
 api.MapPost("/games/{gameId:long}/start", async (long gameId, HttpContext http, GameService games, CancellationToken ct) =>

@@ -12,8 +12,12 @@ export const roomsApi = {
   findByCode: (code: string) => request<Room>(`/games/by-code/${encodeURIComponent(code)}`),
   join: (gameId: number) =>
     request<{ status: string }>(`/games/${gameId}/join`, { method: 'POST' }),
-  create: (maxPlayers: 4 | 5 | 6 | 7) =>
-    request<Room>('/games', { method: 'POST', body: { maxPlayers } }),
+  joinByCode: (code: string) =>
+    request<{ status: string }>(`/games/by-code/${encodeURIComponent(code)}/join`, {
+      method: 'POST',
+    }),
+  create: (maxPlayers: 4 | 5 | 6 | 7, isPrivate = false) =>
+    request<Room>('/games', { method: 'POST', body: { maxPlayers, isPrivate } }),
   start: (gameId: number) => request(`/games/${gameId}/start`, { method: 'POST' }),
   leave: (gameId: number) => request(`/games/${gameId}/players/me`, { method: 'DELETE' }),
 };

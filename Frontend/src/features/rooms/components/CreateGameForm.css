@@ -1,0 +1,34 @@
+.private-room-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.private-room-option input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--red);
+  flex: 0 0 auto;
+}
+.private-room-option span {
+  display: grid;
+  gap: 4px;
+}
+.private-room-option strong {
+  color: var(--text);
+  font: 600 15px/1.3 var(--font-body);
+}
+.private-room-option small {
+  color: var(--muted);
+  font: 13px/1.4 var(--font-body);
+}
+.page-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

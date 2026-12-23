@@ -43,6 +43,9 @@ public sealed class SamuraiSwordDbContext(DbContextOptions<SamuraiSwordDbContext
             });
             entity.HasKey(x => x.Id);
             entity.Property(x => x.JoinCode).HasMaxLength(6).IsFixedLength();
+            entity.Property(x => x.IsPrivate).HasDefaultValue(false);
+            entity.Property(x => x.StateVersion).HasDefaultValue(0L);
+            entity.Property(x => x.StateChangedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             entity.Property(x => x.RulesetCode).HasMaxLength(30);
             entity.Property(x => x.MaxPlayers).HasDefaultValue((short)7);

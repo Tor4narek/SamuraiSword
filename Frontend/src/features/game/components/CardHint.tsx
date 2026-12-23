@@ -12,14 +12,17 @@ export function useCardHint() {
     if (!active) return;
     const place = () => {
       const bounds = active.element.getBoundingClientRect(),
+        hand = active.element.closest('.board-own-hand')?.getBoundingClientRect(),
         tip = ref.current?.getBoundingClientRect(),
         width = tip?.width ?? 220,
         height = tip?.height ?? 90;
-      let left = bounds.right + 10;
-      if (left + width > innerWidth - 10) left = bounds.left - width - 10;
+      let left = hand ? bounds.left + (bounds.width - width) / 2 : bounds.right + 10;
+      let top = hand ? hand.top - height - 12 : bounds.top;
+      if (hand && top < 10) top = hand.bottom + 12;
+      if (!hand && left + width > innerWidth - 10) left = bounds.left - width - 10;
       setPosition({
         left: Math.max(10, Math.min(left, innerWidth - width - 10)),
-        top: Math.max(10, Math.min(bounds.top, innerHeight - height - 10)),
+        top: Math.max(10, Math.min(top, innerHeight - height - 10)),
       });
     };
     place();

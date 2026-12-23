@@ -31,7 +31,7 @@ def main():
     target_index = (actor_index + 1) % 4
     target_id = states[target_index]["me"]["playerId"]
     sql(f"UPDATE turns SET deadline_at=now()+interval '10 minutes' WHERE game_id={gid} AND ended_at IS NULL")
-    sql(f"UPDATE game_sessions SET reaction_duration_seconds=120 WHERE id={gid}")
+    sql(f"UPDATE game_sessions SET turn_duration_seconds=120,reaction_duration_seconds=120 WHERE id={gid}")
 
     def card(effect_code, holder=actor_id, location="Hand"):
         assert effect_code.replace("_", "").isalnum()

@@ -18,11 +18,15 @@ public sealed class GameService(ProcedureRepository procedures, GameTimerSetting
         Required("game_api.list_games", ct, ProcedureRepository.Text(status), ProcedureRepository.Integer(limit), ProcedureRepository.Integer(offset));
     public Task<JsonElement?> FindByCodeAsync(string code, CancellationToken ct) =>
         procedures.CallAsync("game_api.find_game_by_code", ct, ProcedureRepository.Varchar(code));
-    public Task<JsonElement> CreateAsync(long userId, short maxPlayers, CancellationToken ct) =>
+    public Task<JsonElement> CreateAsync(long userId, short maxPlayers, bool isPrivate, CancellationToken ct) =>
         Required("game_api.create_game", ct, ProcedureRepository.Bigint(userId), ProcedureRepository.Smallint(maxPlayers),
-            ProcedureRepository.Integer(timers.ActionSeconds), ProcedureRepository.Integer(timers.ReactionSeconds));
+            ProcedureRepository.Integer(timers.ActionSeconds), ProcedureRepository.Integer(timers.ReactionSeconds),
+            ProcedureRepository.Boolean(isPrivate));
     public Task<JsonElement> JoinAsync(long gameId, long userId, CancellationToken ct) =>
-        Required("game_api.join_game", ct, ProcedureRepository.Bigint(gameId), ProcedureRepository.Bigint(userId));
+        Required("game_api.join_game", ct, ProcedureRepository.Bigint(gameId), ProcedureRepository.Bigint(userId),
+            ProcedureRepository.Text(null));
+    public Task<JsonElement> JoinByCodeAsync(string code, long userId, CancellationToken ct) =>
+        Required("game_api.join_game_by_code", ct, ProcedureRepository.Text(code), ProcedureRepository.Bigint(userId));
     public Task<JsonElement> StartAsync(long gameId, long userId, CancellationToken ct) =>
         Required("game_api.start_game", ct, ProcedureRepository.Bigint(gameId), ProcedureRepository.Bigint(userId));
     public Task<JsonElement> LeaveAsync(long gameId, long userId, CancellationToken ct) =>

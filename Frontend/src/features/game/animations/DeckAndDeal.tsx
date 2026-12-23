@@ -7,6 +7,7 @@ import {
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { cardCount } from '../../../shared/lib/russianNumbers';
 import type { DrawReceipt, GameState } from '../api/contracts';
 import { GameCardBack, GameCardFace } from '../../cards/components/GameCardFace';
 import { cardFace } from '../model/selectors';
@@ -176,7 +177,7 @@ export function DeckAndDeal({
   return (
     <>
       <div className={`board-piles board-piles--cards${batches.length ? ' is-dealing' : ''}`}>
-        <div className="board-deck" aria-label={`Колода: ${game.deckCount} карт`}>
+        <div className="board-deck" aria-label={`Колода: ${cardCount(game.deckCount)}`}>
           <div
             ref={deck}
             className={`board-deck__cards${game.deckCount === 0 ? ' is-empty' : ''}`}
@@ -196,7 +197,7 @@ export function DeckAndDeal({
             Колода <b>{game.deckCount}</b>
           </span>
         </div>
-        <div className="board-discard" aria-label={`Сброс: ${game.discardCount} карт`}>
+        <div className="board-discard" aria-label={`Сброс: ${cardCount(game.discardCount)}`}>
           <div className="board-discard__cards">
             {game.discardTop && !hiddenDiscardIds.includes(game.discardTop.cardInstanceId) ? (
               <GameCardFace {...cardFace(game.discardTop)} size="hand" />
@@ -221,7 +222,7 @@ export function DeckAndDeal({
                 key={badge.id}
                 style={{ left: badge.at.x, top: badge.at.y }}
               >
-                +{badge.count} {badge.count === 1 ? 'карта' : badge.count < 5 ? 'карты' : 'карт'}
+                +{cardCount(badge.count)}
               </span>
             )),
           )}

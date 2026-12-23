@@ -88,6 +88,7 @@ export function useGameActions({
   };
 
   const choose = (card: Card) => {
+    hideCardHint();
     if (!allowed(card)) {
       setHint(
         blocked
@@ -108,6 +109,11 @@ export function useGameActions({
       !game.requiresResponse &&
       (card.type === 'weapon' || ['rest', 'trick', 'geisha'].includes(card.effectCode))
     ) {
+      if (!game.players.some((player) => !targetReason(game, card, player))) {
+        cardSelection.clear();
+        setHint('Нет доступных целей для этой карты. Выберите другую карту.');
+        return;
+      }
       cardSelection.beginTarget(card.cardInstanceId);
       setHint('Выберите подсвеченного игрока на поле.');
       return;

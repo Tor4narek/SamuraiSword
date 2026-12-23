@@ -21,6 +21,8 @@ import { useGameActions } from '../hooks/useGameActions';
 import { useBoardScale } from '../hooks/useBoardScale';
 import { useDecisionSound } from '../hooks/useDecisionSound';
 import { GameOnboarding } from './GameOnboarding';
+import { cardCount, russianPlural } from '../../../shared/lib/russianNumbers';
+import { markOnboardingSeen } from '../model/onboarding';
 
 const phaseNames: Record<string, string> = {
   recover: 'Восстановление',
@@ -39,11 +41,7 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
     [log, setLog] = useState(false),
     [hint, setHint] = useState('');
   const closeOnboarding = useCallback(() => {
-    try {
-      localStorage.setItem(`samurai.onboarding.v1.${game.me.userId}`, 'done');
-    } catch {
-      // The guide remains available from the help button if storage is unavailable.
-    }
+    markOnboardingSeen(game.me.userId);
     setOnboardingOpen(false);
   }, [game.me.userId]);
   const cardSelection = useCardSelection(game),
@@ -86,15 +84,6 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
   const soundEnabled = localStorage.getItem('samurai.sound') === 'true';
   useDecisionSound(decisionId, soundEnabled);
   useEffect(() => {
-    if (game.status !== 'active' || game.requiresResponse) return;
-    try {
-      if (localStorage.getItem(`samurai.onboarding.v1.${game.me.userId}`) === 'done') return;
-    } catch {
-      // Continue with the in-memory first-game experience when storage is unavailable.
-    }
-    setOnboardingOpen(true);
-  }, [game.me.userId, game.requiresResponse, game.status]);
-  useEffect(() => {
     clearSelection();
     setHint('');
     hideCardHint();
@@ -122,6 +111,14 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
       clearSelection();
     retainCardsInHand();
   }, [game.me.hand, selection, clearSelection, retainCardsInHand]);
+  const hasTargets =
+    !selected || game.players.some((player) => !targetReason(game, selected, player));
+  useEffect(() => {
+    if (!hasTargets) {
+      clearSelection();
+      setHint('Доступные цели изменились. Выберите другую карту.');
+    }
+  }, [hasTargets, clearSelection]);
   useEffect(() => {
     if (expired) void reload();
   }, [expired, reload]);
@@ -176,7 +173,7 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
       : game.requiresResponse
         ? `${game.decision!.sourcePlayerName}: ${cardFace({ effectCode: game.decision!.effectCode, name: game.decision!.cardName }).name}. ${game.decision!.allowedChoices.includes('discard_weapon') ? 'Ответьте оружием из руки' : 'Ответьте Защитой'} или примите удар.`
         : discarding
-          ? `Выберите ровно ${requiredDiscard} карт для сброса. Выбрано ${discard.length}.`
+          ? `Выберите ровно ${cardCount(requiredDiscard, true)} для сброса. Выбрано ${discard.length}.`
           : hint ||
             `${ownTurn ? 'Ваш ход' : `Ход: ${activePlayer?.name ?? '—'}`} · ${phaseNames[game.turn?.phase ?? ''] ?? 'Ожидание'}${canPlay ? ' · Нажмите карту или перетащите её.' : ''}`;
   return (
@@ -281,10 +278,12 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
                     aria-disabled={!allowed(card)}
                     aria-describedby={cardHint.id}
                     onPointerEnter={(event) => {
-                      if (!drag) cardHint.show(event.currentTarget, cardFace(card));
+                      if (!drag && !selected) cardHint.show(event.currentTarget, cardFace(card));
                     }}
                     onPointerLeave={cardHint.hide}
-                    onFocus={(event) => cardHint.show(event.currentTarget, cardFace(card))}
+                    onFocus={(event) => {
+                      if (!selected) cardHint.show(event.currentTarget, cardFace(card));
+                    }}
                     onBlur={cardHint.hide}
                     onKeyDown={(event) => {
                       if (event.key === 'Escape') cardHint.hide();
@@ -313,7 +312,7 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
           {seconds != null && (
             <span
               className={`game-countdown${seconds <= 15 ? ' is-urgent' : ''}`}
-              aria-label={`Осталось ${seconds} секунд`}
+              aria-label={`Осталось ${seconds} ${russianPlural(seconds, ['секунда', 'секунды', 'секунд'])}`}
             >
               {seconds} сек.
             </span>

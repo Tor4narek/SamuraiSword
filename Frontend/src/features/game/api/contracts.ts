@@ -95,6 +95,10 @@ export interface ResourceEvent {
 
 export interface GameState {
   gameId: number;
+  stateVersion: number;
+  stateChangedAt: string;
+  snapshotAt: string;
+  isPrivate?: boolean;
   status: GameStatus;
   serverTime: string;
   joinCode: string;

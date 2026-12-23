@@ -29,7 +29,7 @@ def expect(status, actual):
 
 def main():
     swagger = expect(200, request("GET", "/swagger/v1/swagger.json"))
-    assert len(swagger["paths"]) == 18, len(swagger["paths"])
+    assert len(swagger["paths"]) == 19, len(swagger["paths"])
     assert "/api/games/{gameId}/events" in swagger["paths"]
     assert swagger["components"]["schemas"]["DecisionChoice"]["enum"] == ["parry", "accept", "discard_weapon"]
     assert swagger["components"]["schemas"]["CardTargetZone"]["enum"] == ["hand", "table"]
@@ -115,7 +115,7 @@ def main():
     expect(403, request("POST", f"/api/games/{lobby_id}/start", token=token))
     expect(200, request("POST", f"/api/games/{lobby_id}/start", token=users[1]["accessToken"]))
     expect(200, request("GET", f"/api/games/{lobby_id}/state", token=token))
-    print(f"PASS: 18 Swagger routes, auth, auto/manual start, lobby transfer, privacy, cards/decisions, turn; games={game_id},{lobby_id}")
+    print(f"PASS: 19 Swagger routes, auth, auto/manual start, lobby transfer, privacy, cards/decisions, turn; games={game_id},{lobby_id}")
 
 
 if __name__ == "__main__":

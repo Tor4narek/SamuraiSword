@@ -8,6 +8,7 @@ export interface Room {
   hostName: string;
   playerCount: number;
   maxPlayers: 4 | 5 | 6 | 7;
+  isPrivate?: boolean;
   createdAt?: string;
   startedAt?: string;
   finishedAt?: string;

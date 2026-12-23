@@ -10,12 +10,15 @@ export function CreateGameDialog() {
   const baseline = useRef<Set<number> | null>(null);
   const recovering = useRef(false);
 
-  const create = async (count: 4 | 5 | 6 | 7) => {
+  const create = async (count: 4 | 5 | 6 | 7, isPrivate: boolean) => {
     const room = await command.run(async () => {
       const mine = await roomsApi.mine('waiting', 100, 0);
       if (recovering.current && baseline.current) {
         const created = mine.items.find(
-          (room) => !baseline.current!.has(room.gameId) && room.maxPlayers === count,
+          (room) =>
+            !baseline.current!.has(room.gameId) &&
+            room.maxPlayers === count &&
+            !!room.isPrivate === isPrivate,
         );
         if (created) {
           recovering.current = false;
@@ -25,7 +28,7 @@ export function CreateGameDialog() {
 
       baseline.current = new Set(mine.items.map((room) => room.gameId));
       recovering.current = true;
-      const result = await roomsApi.create(count);
+      const result = await roomsApi.create(count, isPrivate);
       recovering.current = false;
       return result;
     });
@@ -44,7 +47,7 @@ export function CreateGameDialog() {
       <CreateGameForm
         showTitle={false}
         pending={command.busy}
-        onCreate={(count) => void create(count)}
+        onCreate={(count, isPrivate) => void create(count, isPrivate)}
         onCancel={() => navigate('/games')}
       />
       {command.error && (

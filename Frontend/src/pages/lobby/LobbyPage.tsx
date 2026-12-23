@@ -11,11 +11,14 @@ import { Message } from '../../app/shared/Feedback';
 import { Loading } from '../../app/shared/Feedback';
 import { Failure } from '../../app/shared/Feedback';
 import { PageLayout } from '../../app/layout/PageLayout';
+import { GameOnboarding } from '../../features/game/components/GameOnboarding';
+import { markOnboardingSeen } from '../../features/game/model/onboarding';
 
 export function LobbyPage({ id }: { id: number }) {
   const session = useSession(),
     state = useRemote(`lobby-${id}`, (signal) => gamesApi.state(id, signal), polling.gameMs),
-    [leave, setLeave] = useState(false);
+    [leave, setLeave] = useState(false),
+    [guide, setGuide] = useState(false);
   useEffect(() => {
     if (state.data?.status === 'active') navigate(`/games/${id}`, true);
     else if (state.data?.status === 'finished') navigate(`/games/${id}/result`, true);
@@ -25,9 +28,12 @@ export function LobbyPage({ id }: { id: number }) {
     <PageLayout
       title="Лобби"
       actions={
-        <Button onClick={() => setLeave(true)} disabled={state.busy}>
-          Покинуть комнату
-        </Button>
+        <div className="page-heading-actions">
+          <Button onClick={() => setGuide(true)}>Как играть</Button>
+          <Button onClick={() => setLeave(true)} disabled={state.busy}>
+            Покинуть комнату
+          </Button>
+        </div>
       }
     >
       {state.error && <Failure message={state.error} retry={state.reload} />}{' '}
@@ -90,6 +96,13 @@ export function LobbyPage({ id }: { id: number }) {
           const ok = await state.mutate(() => roomsApi.leave(id));
           if (ok) navigate('/games');
           setLeave(false);
+        }}
+      />
+      <GameOnboarding
+        open={guide}
+        onClose={() => {
+          if (session.user) markOnboardingSeen(session.user.id);
+          setGuide(false);
         }}
       />
     </PageLayout>
