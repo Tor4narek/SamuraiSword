@@ -7,8 +7,8 @@ Portainer отслеживает ветку `deploy` через GitOps и соб
 ## Первичная настройка Portainer
 
 1. В окружении Docker откройте **Stacks → Add stack** и назовите стек `samurai-sword`.
-2. Выберите **Git repository**. URL — `https://github.com/Tor4narek/SamuraiSword.git`, reference — `refs/heads/deploy`, compose path — `deploy/compose.yml`.
-3. Включите **GitOps updates**, выберите опрос репозитория, например каждые 5 минут. Отключите принудительное получение последних образов из реестра, если такая настройка показана. Образы собираются из исходников на сервере.
+2. Выберите **Repository** и источник `samurai-sword`. URL источника — `https://github.com/Tor4narek/SamuraiSword.git`, reference — `refs/heads/deploy`, compose path — `deploy/compose.yml`.
+3. В Portainer 2.45 интервал GitOps задаётся в **GitOps Sources → samurai-sword**. Включите polling каждые 5 минут. Отключите принудительное получение последних образов из реестра, если такая настройка показана. Образы собираются из исходников на сервере.
 4. Разверните стек. Игра доступна на порту 8088. Проверка состояния — `http://IP-СЕРВЕРА:8088/health`.
 
 При необходимости задайте переменную стека `SAMURAI_HTTP_PORT` для другого порта. Таймеры настраиваются переменными `SAMURAI_ACTION_SECONDS` и `SAMURAI_REACTION_SECONDS`.

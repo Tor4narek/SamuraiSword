@@ -81,7 +81,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile.migrations
-    pull_policy: build
+    pull_policy: missing
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
@@ -101,7 +101,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile.api
-    pull_policy: build
+    pull_policy: missing
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
@@ -125,7 +125,7 @@ services:
     build:
       context: ../Frontend
       dockerfile: Dockerfile
-    pull_policy: build
+    pull_policy: missing
     ports:
       - "${SAMURAI_HTTP_PORT:-8088}:80"
     networks: [frontend]
