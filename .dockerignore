@@ -8,3 +8,9 @@
 Frontend/node_modules
 Frontend/dist
 artifacts
+.env
+.env.*
+**/.env
+**/.env.*
+**/appsettings.Development.json
+**/appsettings.Local.json

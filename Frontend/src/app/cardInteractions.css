@@ -309,3 +309,87 @@
 .player-tableau__zero {
   font-size: 14px;
 }
+
+/* Give card hover a slower, softer lift across hands, pickers and collections. */
+:root {
+  --card-hover-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card-select,
+.catalog-item .card-select,
+.board-own-hand .card-select,
+.table-property-choices .card-select,
+.geisha-cards .card-select {
+  transition:
+    transform 0.42s var(--card-hover-ease),
+    filter 0.42s var(--card-hover-ease),
+    opacity 0.28s ease;
+}
+.card-select:hover:not(:disabled):not(.is-selected),
+.card-select:focus-visible:not(.is-selected) {
+  transform: translateY(-10px) scale(1.02);
+  filter: drop-shadow(0 10px 12px #0008);
+}
+.board-own-hand .card-select:hover:not(:disabled):not(.is-selected),
+.board-own-hand .card-select:focus-visible:not(.is-selected) {
+  transform: translateY(-12px) scale(1.025);
+  z-index: 12;
+}
+.geisha-cards .card-select:hover:not(:disabled):not(.is-selected),
+.geisha-cards .card-select:focus-visible:not(.is-selected) {
+  transform: translateY(-9px) scale(1.02);
+  filter: drop-shadow(0 10px 12px #0008);
+}
+.tableau-card,
+.tableau-card > .sword-card {
+  transition:
+    transform 0.44s var(--card-hover-ease),
+    filter 0.44s var(--card-hover-ease);
+}
+.tableau-card.is-inspected > .sword-card {
+  animation: tableau-card-reveal 0.48s var(--card-hover-ease) both;
+}
+
+/* The enlarged piles stay clear of the center play area. */
+.board-piles--cards {
+  left: calc(50% - 425px);
+  gap: 22px;
+}
+.board-deck__cards,
+.board-discard__cards {
+  width: 100px;
+  height: 155px;
+}
+.board-deck__cards .sword-card,
+.board-discard__cards .sword-card {
+  --card-width: 100px;
+  --card-height: 155px;
+  --title-size: 15px;
+  border-radius: 8px;
+  box-shadow: 0 8px 18px #0009;
+}
+.board-deck > span,
+.board-discard > span {
+  font-size: 15px;
+}
+.board-deck__cards > span,
+.board-discard__cards > span {
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-select,
+  .tableau-card,
+  .tableau-card > .sword-card {
+    transition: none;
+  }
+  .tableau-card.is-inspected > .sword-card {
+    animation: none;
+  }
+}
+:root[data-reduced-motion='true'] .card-select,
+:root[data-reduced-motion='true'] .tableau-card,
+:root[data-reduced-motion='true'] .tableau-card > .sword-card {
+  transition: none;
+}
+:root[data-reduced-motion='true'] .tableau-card.is-inspected > .sword-card {
+  animation: none;
+}

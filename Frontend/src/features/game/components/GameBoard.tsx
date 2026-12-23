@@ -2,14 +2,13 @@ import { useTableCards, TableCardView } from './TableCards';
 import { ResourceAnimations } from '../animations/ResourceAnimations';
 import { GeishaDialog } from './dialogs/GeishaDialog';
 import { DeckAndDeal } from '../animations/DeckAndDeal';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CircleHelp, List, ArrowLeft, RefreshCw } from 'lucide-react';
 import type { Card, GameState } from '../api/contracts';
 import { Button, IconButton } from '../../../shared/ui/index';
 import { AppLogo } from '../../../app/layout/AppLogo';
 import { GameCardFace } from '../../cards/components/GameCardFace';
 import { BoardTargetPicker, type BoardPlayer } from './BoardTargetPicker';
-import { Dialog, DialogFooter } from '../../../shared/ui/Dialog';
 import { useCardHint } from './CardHint';
 import { cardFace, targetReason } from '../model/selectors';
 import { SettingsButton } from '../../../app/layout/SettingsButton';
@@ -21,6 +20,7 @@ import { useCardDrag } from '../hooks/useCardDrag';
 import { useGameActions } from '../hooks/useGameActions';
 import { useBoardScale } from '../hooks/useBoardScale';
 import { useDecisionSound } from '../hooks/useDecisionSound';
+import { GameOnboarding } from './GameOnboarding';
 
 const phaseNames: Record<string, string> = {
   recover: 'Восстановление',
@@ -35,9 +35,17 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
   const cardHint = useCardHint();
   const viewport = useRef<HTMLDivElement>(null),
     center = useRef<HTMLDivElement>(null);
-  const [help, setHelp] = useState(false),
+  const [onboardingOpen, setOnboardingOpen] = useState(false),
     [log, setLog] = useState(false),
     [hint, setHint] = useState('');
+  const closeOnboarding = useCallback(() => {
+    try {
+      localStorage.setItem(`samurai.onboarding.v1.${game.me.userId}`, 'done');
+    } catch {
+      // The guide remains available from the help button if storage is unavailable.
+    }
+    setOnboardingOpen(false);
+  }, [game.me.userId]);
   const cardSelection = useCardSelection(game),
     {
       selection,
@@ -78,11 +86,20 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
   const soundEnabled = localStorage.getItem('samurai.sound') === 'true';
   useDecisionSound(decisionId, soundEnabled);
   useEffect(() => {
+    if (game.status !== 'active' || game.requiresResponse) return;
+    try {
+      if (localStorage.getItem(`samurai.onboarding.v1.${game.me.userId}`) === 'done') return;
+    } catch {
+      // Continue with the in-memory first-game experience when storage is unavailable.
+    }
+    setOnboardingOpen(true);
+  }, [game.me.userId, game.requiresResponse, game.status]);
+  useEffect(() => {
     clearSelection();
     setHint('');
     hideCardHint();
     if (game.requiresResponse) {
-      setHelp(false);
+      if (onboardingOpen) closeOnboarding();
       setLog(false);
       window.dispatchEvent(new Event('samurai:interrupt'));
     }
@@ -91,6 +108,8 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
     game.turn?.phase,
     game.decision?.decisionId,
     game.requiresResponse,
+    onboardingOpen,
+    closeOnboarding,
     clearSelection,
     hideCardHint,
   ]);
@@ -177,7 +196,11 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
             onClick={() => void remote.reload()}
           />
           <IconButton icon={List} label="Журнал партии" onClick={() => setLog(true)} />
-          <IconButton icon={CircleHelp} label="Правила" onClick={() => setHelp(true)} />
+          <IconButton
+            icon={CircleHelp}
+            label="Как играть"
+            onClick={() => setOnboardingOpen(true)}
+          />
           <SettingsButton />
         </div>
       </div>
@@ -365,23 +388,7 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
           <GameCardFace {...cardFace(drag.card)} size="hand" />
         </div>
       )}
-      <Dialog open={help} title="Как играть" onClose={() => setHelp(false)}>
-        <p>
-          Нажмите карту или перенесите её в зону розыгрыша. Для оружия и направленного действия
-          выберите игрока на поле. Голубые свойства кладутся к своему персонажу. Отвечайте картой из
-          собственной руки.
-        </p>
-        <p>
-          Чужие роли скрыты, кроме Сёгуна. Карты руки соперников видны только количеством. При
-          истечении времени действие выполняет сервер.
-        </p>
-        <Link to="/rules" className="text-link">
-          Полные правила и карты
-        </Link>
-        <DialogFooter>
-          <Button onClick={() => setHelp(false)}>Понятно</Button>
-        </DialogFooter>
-      </Dialog>
+      <GameOnboarding open={onboardingOpen} onClose={closeOnboarding} />
       {log && <GameLog game={game} onClose={() => setLog(false)} />}
     </section>
   );

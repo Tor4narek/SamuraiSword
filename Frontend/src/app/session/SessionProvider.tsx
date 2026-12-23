@@ -9,6 +9,8 @@ type Session = {
   loading: boolean;
   error: string;
   initial: AuthResponse | null;
+  initialGamesConsumed: boolean;
+  consumeInitialGames: () => void;
   login: (value: AuthResponse) => void;
   logout: () => void;
   retry: () => void;
@@ -21,6 +23,7 @@ export const useSession = () => useContext(SessionContext);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null),
     [initial, setInitial] = useState<AuthResponse | null>(null),
+    [initialGamesConsumed, setInitialGamesConsumed] = useState(false),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(''),
     [attempt, setAttempt] = useState(0);
@@ -28,8 +31,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     sessionStorage.removeItem(SESSION_KEY);
     setUser(null);
     setInitial(null);
+    setInitialGamesConsumed(false);
     setError('');
   }, []);
+  const consumeInitialGames = useCallback(() => setInitialGamesConsumed(true), []);
   useEffect(() => {
     const handle = () => {
       logout();
@@ -65,10 +70,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         loading,
         error,
         initial,
+        initialGamesConsumed,
+        consumeInitialGames,
         login: (value) => {
           sessionStorage.setItem(SESSION_KEY, value.accessToken);
           setUser(value.user);
           setInitial(value);
+          setInitialGamesConsumed(false);
           setError('');
         },
         logout,

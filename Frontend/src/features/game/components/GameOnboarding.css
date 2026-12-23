@@ -1,0 +1,506 @@
+.dialog:has(.game-onboarding) {
+  width: min(900px, calc(100vw - 32px));
+  overflow: hidden;
+}
+.dialog:has(.game-onboarding) .dialog__header {
+  padding: 22px 30px 16px;
+}
+.dialog:has(.game-onboarding) .dialog__header h2 {
+  font-size: 32px;
+  line-height: 1;
+}
+.dialog:has(.game-onboarding) .dialog__body {
+  padding: 22px 30px 26px;
+  gap: 18px;
+}
+.game-onboarding {
+  display: grid;
+  gap: 18px;
+  --onboarding-gold: #e6b85b;
+  --onboarding-red: #f53a31;
+}
+.onboarding-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font: 13px/1 var(--font-body);
+  letter-spacing: 0.06em;
+}
+.onboarding-progress__track {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ffffff19;
+}
+.onboarding-progress__track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--onboarding-red), var(--onboarding-gold));
+  transition: width 420ms cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.onboarding-stage {
+  min-height: 344px;
+  display: grid;
+  grid-template-columns: minmax(250px, 0.9fr) minmax(360px, 1.1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+  animation: onboarding-enter 420ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+.onboarding-stage__copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 17px;
+}
+.onboarding-stage__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--onboarding-gold);
+  font: 12px/1 var(--font-body);
+  letter-spacing: 0.12em;
+}
+.onboarding-stage__kicker svg {
+  animation: onboarding-spark 2.4s ease-in-out infinite;
+}
+.onboarding-stage__copy h3 {
+  max-width: 430px;
+  color: #fff;
+  font: 42px/0.98 var(--display);
+  text-wrap: balance;
+}
+.onboarding-stage__copy > p {
+  max-width: 430px;
+  color: #e4dccb;
+  font: 16px/1.5 var(--font-body);
+}
+.onboarding-stage__copy > .onboarding-stage__tip {
+  padding: 12px 14px;
+  border-left: 2px solid var(--onboarding-gold);
+  border-radius: 0 10px 10px 0;
+  background: #e6b85b12;
+  color: #cfc6b2;
+  font-size: 14px;
+}
+.onboarding-stage__visual {
+  position: relative;
+  min-height: 310px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #ffffff16;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 70%, #e6b85b1b, transparent 63%),
+    linear-gradient(145deg, #302a231c, #e6b85b0a 52%, #f53a3109);
+}
+.onboarding-stage__visual::before,
+.onboarding-stage__visual::after {
+  position: absolute;
+  z-index: -1;
+  content: '';
+  border: 1px solid #e6b85b20;
+  border-radius: 50%;
+  animation: onboarding-orbit 14s linear infinite;
+}
+.onboarding-stage__visual::before {
+  width: 290px;
+  height: 290px;
+}
+.onboarding-stage__visual::after {
+  width: 220px;
+  height: 220px;
+  animation-direction: reverse;
+  animation-duration: 19s;
+}
+.onboarding-roles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px;
+}
+.onboarding-role-card,
+.onboarding-type-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font: 12px/1.25 var(--font-body);
+  text-align: center;
+}
+.onboarding-role-card .sword-card,
+.onboarding-type-card .sword-card,
+.onboarding-combat__card .sword-card {
+  width: 112px;
+  height: 174px;
+  border-radius: 12px;
+  box-shadow: 0 14px 28px #0008;
+}
+.onboarding-role-card:first-child .sword-card {
+  animation: onboarding-float 3.2s ease-in-out infinite;
+}
+.onboarding-role-card--hidden {
+  transform: translateY(14px) rotate(7deg);
+}
+.onboarding-role-card--hidden .sword-card {
+  animation: onboarding-float 3.2s ease-in-out -1.6s infinite;
+}
+.onboarding-phases {
+  width: min(100%, 370px);
+  display: grid;
+  gap: 10px;
+  padding: 24px 20px;
+}
+.onboarding-phase {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 7px 12px;
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  background: #171513c9;
+  opacity: 0;
+  animation: onboarding-phase-in 420ms ease-out forwards;
+}
+.onboarding-phase__icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e6b85b48;
+  border-radius: 10px;
+  color: var(--onboarding-gold);
+  background: #e6b85b12;
+}
+.onboarding-phase strong {
+  font: 16px/1.1 var(--display);
+  color: #fff;
+}
+.onboarding-phase small {
+  color: var(--muted);
+  font: 11px/1.25 var(--font-body);
+  text-align: right;
+}
+.onboarding-card-types {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 22px);
+  padding: 24px 10px;
+}
+.onboarding-type-card:nth-child(1) .sword-card {
+  animation: onboarding-card-float 3.4s ease-in-out infinite;
+}
+.onboarding-type-card:nth-child(2) .sword-card {
+  animation: onboarding-card-float 3.4s ease-in-out -1.1s infinite;
+}
+.onboarding-type-card:nth-child(3) .sword-card {
+  animation: onboarding-card-float 3.4s ease-in-out -2.2s infinite;
+}
+.onboarding-type-card strong {
+  color: var(--text);
+  font: 17px/1 var(--display);
+}
+.onboarding-type-card span {
+  color: var(--muted);
+  font: 11px/1.2 var(--font-body);
+}
+.onboarding-combat {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 54px 1fr;
+  align-items: center;
+  padding: 28px 20px;
+}
+.onboarding-combat__player {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font: 12px/1.2 var(--font-body);
+  text-align: center;
+}
+.onboarding-combat__player strong {
+  color: var(--text);
+  font: 19px/1 var(--display);
+}
+.onboarding-combat__player > span:last-child {
+  min-height: 30px;
+}
+.onboarding-combat__avatar {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e6b85b60;
+  border-radius: 50%;
+  color: var(--onboarding-gold);
+  background: #171513;
+  box-shadow: 0 0 30px #e6b85b1a;
+}
+.onboarding-combat__player--target .onboarding-combat__avatar {
+  border-color: #f53a3160;
+  color: #ff7468;
+}
+.onboarding-combat__line {
+  display: grid;
+  place-items: center;
+  color: var(--onboarding-red);
+  animation: onboarding-clash 1.8s ease-in-out infinite;
+}
+.onboarding-combat__card {
+  position: absolute;
+  right: 12%;
+  bottom: 11px;
+  transform: rotate(9deg) scale(0.68);
+  transform-origin: bottom right;
+  filter: drop-shadow(0 10px 10px #0009);
+}
+.onboarding-resources {
+  width: min(100%, 370px);
+  display: grid;
+  gap: 16px;
+  padding: 28px;
+}
+.onboarding-resource {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #ffffff1a;
+  border-radius: 14px;
+  background: #171513db;
+  animation: onboarding-resource-in 500ms ease-out both;
+}
+.onboarding-resource--health {
+  animation-delay: 180ms;
+}
+.onboarding-resource__icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: #ff5249;
+}
+.onboarding-resource--health .onboarding-resource__icon {
+  color: #d7acc9;
+}
+.onboarding-resource div {
+  display: grid;
+  gap: 5px;
+}
+.onboarding-resource strong {
+  color: #fff;
+  font: 20px/1 var(--display);
+}
+.onboarding-resource small {
+  color: var(--muted);
+  font: 12px/1.2 var(--font-body);
+}
+.onboarding-resource__marks {
+  color: #ff5249;
+  font-size: 15px;
+  white-space: nowrap;
+  animation: onboarding-pulse 1.8s ease-in-out infinite;
+}
+.onboarding-resource--health .onboarding-resource__marks {
+  color: #e4c3d5;
+}
+.onboarding-step-dots {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+}
+.onboarding-step-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #ffffff36;
+  transition:
+    width 240ms ease,
+    background-color 240ms ease,
+    transform 240ms ease;
+}
+.onboarding-step-dots button:hover {
+  transform: scale(1.25);
+}
+.onboarding-step-dots button.is-active {
+  width: 28px;
+  background: var(--onboarding-gold);
+}
+.onboarding-controls,
+.onboarding-controls > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.onboarding-controls > div {
+  justify-content: flex-end;
+}
+.onboarding-controls .button {
+  min-height: 44px;
+  padding: 13px 18px;
+  font-size: 16px;
+}
+.onboarding-controls > .button {
+  color: var(--muted);
+}
+@keyframes onboarding-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes onboarding-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-11px) rotate(-2deg);
+  }
+}
+@keyframes onboarding-card-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(1deg);
+  }
+}
+@keyframes onboarding-phase-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes onboarding-resource-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes onboarding-pulse {
+  50% {
+    opacity: 0.6;
+    transform: scale(0.96);
+  }
+}
+@keyframes onboarding-clash {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(4px) rotate(9deg);
+  }
+  75% {
+    transform: translateX(-4px) rotate(-9deg);
+  }
+}
+@keyframes onboarding-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes onboarding-spark {
+  50% {
+    transform: rotate(18deg) scale(1.15);
+  }
+}
+@media (max-width: 720px) {
+  .dialog:has(.game-onboarding) .dialog__header {
+    padding: 20px 20px 14px;
+  }
+  .dialog:has(.game-onboarding) .dialog__body {
+    padding: 18px 20px 22px;
+  }
+  .onboarding-stage {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .onboarding-stage__copy {
+    gap: 12px;
+  }
+  .onboarding-stage__copy h3 {
+    font-size: 34px;
+  }
+  .onboarding-stage__copy > p {
+    font-size: 14px;
+  }
+  .onboarding-stage__visual {
+    min-height: 235px;
+  }
+  .onboarding-role-card .sword-card,
+  .onboarding-type-card .sword-card,
+  .onboarding-combat__card .sword-card {
+    width: 88px;
+    height: 136px;
+  }
+  .onboarding-type-card {
+    gap: 7px;
+  }
+  .onboarding-type-card strong {
+    font-size: 15px;
+  }
+  .onboarding-type-card span {
+    font-size: 10px;
+  }
+  .onboarding-combat__card {
+    right: 5%;
+    bottom: -7px;
+    transform: rotate(9deg) scale(0.58);
+  }
+}
+@media (max-width: 420px) {
+  .dialog:has(.game-onboarding) {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+  .onboarding-phase {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .onboarding-phase small {
+    grid-column: 2;
+    text-align: left;
+  }
+  .onboarding-controls .button {
+    min-height: 40px;
+    padding: 11px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-onboarding *,
+  .game-onboarding *::before,
+  .game-onboarding *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

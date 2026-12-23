@@ -12,6 +12,7 @@ export function useRemote<T>(
   loader: (signal: AbortSignal) => Promise<T>,
   interval = 0,
   seed?: T,
+  skipInitialLoad = false,
 ) {
   const [data, setData] = useState<T | undefined>(seed),
     [error, setError] = useState(''),
@@ -78,7 +79,9 @@ export function useRemote<T>(
     setError('');
     setCommandError('');
     setReceivedAt(currentSeed ? Date.now() : 0);
-    void reload();
+    // A fresh seed (for example the game list returned by login) can be shown
+    // immediately and refreshed by the interval, without an identical request on mount.
+    if (!skipInitialLoad || currentSeed === undefined) void reload();
     const tick = window.setInterval(() => {
       if (
         document.visibilityState === 'visible' ||
@@ -101,7 +104,7 @@ export function useRemote<T>(
       window.removeEventListener('online', focus);
       document.removeEventListener('visibilitychange', focus);
     };
-  }, [key, interval, reload, abortActiveRead, invalidateReads]);
+  }, [key, interval, reload, abortActiveRead, invalidateReads, skipInitialLoad]);
   const mutate = useCallback(
     async (action: () => Promise<unknown>) => {
       if (commandLock.current || !alive.current) return false;

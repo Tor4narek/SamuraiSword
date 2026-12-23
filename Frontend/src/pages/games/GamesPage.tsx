@@ -1,10 +1,11 @@
 import { polling } from '../../app/config';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { IconButton } from '../../shared/ui/index';
 import { JoinByCodeForm } from '../../features/rooms/components/RoomForms';
 import { roomsApi } from '../../features/rooms/api/roomsApi';
 import type { Room } from '../../features/rooms/contracts';
+import type { Page } from '../../shared/api/contracts';
 import { navigate, useCommand, useRemote, useSession } from '../../app/runtime';
 import { Message } from '../../app/shared/Feedback';
 import { Loading } from '../../app/shared/Feedback';
@@ -20,14 +21,32 @@ export function GamesPage() {
 
 export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
   const session = useSession(),
-    [page, setPage] = useState(1),
+    { initial: initialAuth, initialGamesConsumed, consumeInitialGames } = session;
+  const [page, setPage] = useState(1),
+    [changedPage, setChangedPage] = useState(false),
     [minePage, setMinePage] = useState(1),
     [found, setFound] = useState<Room | null>(null);
+  const [loginGames] = useState<Room[] | undefined>(() =>
+    initialAuth && !initialGamesConsumed && !initialAuth.gamesLoadFailed
+      ? initialAuth.games
+      : undefined,
+  );
+  useEffect(() => {
+    if (initialAuth && !initialGamesConsumed) consumeInitialGames();
+  }, [consumeInitialGames, initialAuth, initialGamesConsumed]);
   const command = useCommand();
+  const initialGames = page === 1 && !changedPage ? loginGames : undefined;
+  const initialRooms: Page<Room> | undefined =
+    initialGames === undefined
+      ? undefined
+      : { items: initialGames, limit: LIMIT, offset: 0, total: initialGames.length };
+  const skipInitialRoomsLoad = initialGames !== undefined && initialGames.length < LIMIT;
   const rooms = useRemote(
     `rooms-${page}`,
     (signal) => roomsApi.available(LIMIT, (page - 1) * LIMIT, signal),
     polling.listMs,
+    initialRooms,
+    skipInitialRoomsLoad,
   );
   const mine = useRemote(
     `mine-${minePage}`,
@@ -49,7 +68,7 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
       void mine.reload();
     }
   };
-  const available = rooms.data?.items ?? (page === 1 ? session.initial?.games : undefined);
+  const available = rooms.data?.items ?? (page === 1 ? loginGames : undefined);
   return (
     <PageLayout
       title="Доступные игры"
@@ -74,7 +93,7 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
         }}
       />
       {command.error && <Message error>{command.error}</Message>}
-      {session.initial?.gamesLoadFailed && !rooms.data && (
+      {initialAuth?.gamesLoadFailed && !rooms.data && (
         <Message error>Список игр после входа не загрузился. Повторите загрузку.</Message>
       )}
       {found && (
@@ -123,7 +142,14 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
         ) : (
           <Message>Открытых комнат пока нет. Создайте свою игру.</Message>
         )}
-        <Pager total={rooms.data?.total ?? 0} page={page} onChange={setPage} />
+        <Pager
+          total={rooms.data?.total ?? 0}
+          page={page}
+          onChange={(nextPage) => {
+            setChangedPage(true);
+            setPage(nextPage);
+          }}
+        />
       </section>
       {overlay}
     </PageLayout>

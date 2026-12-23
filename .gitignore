@@ -21,3 +21,4 @@ riderModule.iml
 __pycache__/
 *.py[cod]
 *.log
+/deploy/compose.yml
