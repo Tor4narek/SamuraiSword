@@ -139,6 +139,32 @@ services:
       retries: 12
     restart: unless-stopped
 
+  caddy:
+    image: caddy:2-alpine
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cat > /tmp/Caddyfile <<'EOF'
+        {$$SAMURAI_DOMAIN} {
+          encode zstd gzip
+          reverse_proxy frontend:80
+        }
+        EOF
+        exec caddy run --config /tmp/Caddyfile --adapter caddyfile
+    environment:
+      SAMURAI_DOMAIN: ${SAMURAI_DOMAIN:-game.pcfinder.shop}
+    ports:
+      - "${SAMURAI_CADDY_HTTP_PORT:-80}:80"
+      - "${SAMURAI_CADDY_HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [frontend]
+    depends_on:
+      frontend:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   postgres_data:
     name: ${SAMURAI_DATA_VOLUME:-samurai-sword-postgres-data}
@@ -146,6 +172,10 @@ volumes:
     name: ${SAMURAI_CREDENTIALS_PREFIX:-samurai-sword}-db-credentials
   app_credentials:
     name: ${SAMURAI_CREDENTIALS_PREFIX:-samurai-sword}-app-credentials
+  caddy_data:
+    name: ${SAMURAI_CREDENTIALS_PREFIX:-samurai-sword}-caddy-data
+  caddy_config:
+    name: ${SAMURAI_CREDENTIALS_PREFIX:-samurai-sword}-caddy-config
 
 networks:
   backend:
