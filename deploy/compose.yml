@@ -1,0 +1,183 @@
+services:
+  bootstrap:
+    image: postgres:17-alpine
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        mkdir -p /run/db-secrets /run/app-secrets
+        chmod 700 /run/db-secrets /run/app-secrets
+        if [ -s /run/db-secrets/credentials ] && [ -s /run/app-secrets/credentials ]; then
+          exit 0
+        fi
+        if [ -e /var/lib/postgresql/data/PG_VERSION ] || [ -e /run/db-secrets/credentials ] || [ -e /run/app-secrets/credentials ]; then
+          echo "Database exists but credentials are missing. Restore the credentials volume." >&2
+          exit 1
+        fi
+        random_hex() { od -An -N32 -tx1 /dev/urandom | tr -d ' \n'; }
+        printf 'DB_PASSWORD=%s\n' "$$(random_hex)" > /run/db-secrets/credentials.tmp
+        printf 'APP_PASSWORD=%s\nJWT_KEY=%s\n' "$$(random_hex)" "$$(random_hex)" > /run/app-secrets/credentials.tmp
+        mv /run/db-secrets/credentials.tmp /run/db-secrets/credentials
+        mv /run/app-secrets/credentials.tmp /run/app-secrets/credentials
+    volumes:
+      - db_credentials:/run/db-secrets
+      - app_credentials:/run/app-secrets
+      - postgres_data:/var/lib/postgresql/data:ro
+    network_mode: none
+    restart: "no"
+
+  postgres:
+    image: postgres:17-alpine
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        . /run/db-secrets/credentials
+        export POSTGRES_PASSWORD="$$DB_PASSWORD"
+        exec /usr/local/bin/docker-entrypoint.sh postgres
+    environment:
+      POSTGRES_DB: samurai_sword
+      POSTGRES_USER: samurai
+    volumes:
+      - db_credentials:/run/db-secrets:ro
+      - postgres_data:/var/lib/postgresql/data
+    networks: [backend]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U samurai -d samurai_sword"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  db-init:
+    image: postgres:17-alpine
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        . /run/db-secrets/credentials
+        . /run/app-secrets/credentials
+        export PGPASSWORD="$$DB_PASSWORD" APP_PASSWORD
+        psql -h postgres -U samurai -d samurai_sword -v ON_ERROR_STOP=1 <<'SQL'
+        \getenv app_password APP_PASSWORD
+        SELECT format('CREATE ROLE samurai_app LOGIN PASSWORD %L', :'app_password')
+          WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'samurai_app') \gexec
+        SELECT format('ALTER ROLE samurai_app LOGIN PASSWORD %L', :'app_password') \gexec
+        REVOKE ALL ON DATABASE samurai_sword FROM PUBLIC;
+        GRANT CONNECT ON DATABASE samurai_sword TO samurai_app;
+        SQL
+    volumes:
+      - db_credentials:/run/db-secrets:ro
+      - app_credentials:/run/app-secrets:ro
+    networks: [backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  migrations:
+    image: samurai-sword-migrations:91b5f23e8db04e7f85ad976edc871e877489a06c
+    build:
+      context: ..
+      dockerfile: Dockerfile.migrations
+    pull_policy: missing
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        . /run/db-secrets/credentials
+        export SAMURAI_DB_CONNECTION="Host=postgres;Port=5432;Database=samurai_sword;Username=samurai;Password=$$DB_PASSWORD"
+        exec dotnet tool run dotnet-ef database update --project Storage/Storage.csproj --startup-project Storage/Storage.csproj --configuration Release --no-build
+    volumes:
+      - db_credentials:/run/db-secrets:ro
+    networks: [backend]
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    restart: "no"
+
+  api:
+    image: samurai-sword-api:91b5f23e8db04e7f85ad976edc871e877489a06c
+    build:
+      context: ..
+      dockerfile: Dockerfile.api
+    pull_policy: missing
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        . /run/app-secrets/credentials
+        export SAMURAI_APP_DB_CONNECTION="Host=postgres;Port=5432;Database=samurai_sword;Username=samurai_app;Password=$$APP_PASSWORD"
+        export Jwt__Key="$$JWT_KEY"
+        exec dotnet SamuraiSwordAPI.dll
+    environment:
+      GameTimers__ActionSeconds: ${SAMURAI_ACTION_SECONDS:-60}
+      GameTimers__ReactionSeconds: ${SAMURAI_REACTION_SECONDS:-20}
+    volumes:
+      - app_credentials:/run/app-secrets:ro
+    networks: [backend, frontend]
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    image: samurai-sword-frontend:91b5f23e8db04e7f85ad976edc871e877489a06c
+    build:
+      context: ../Frontend
+      dockerfile: Dockerfile
+    pull_policy: missing
+    ports:
+      - "${SAMURAI_HTTP_PORT:-8088}:80"
+    networks: [frontend]
+    depends_on:
+      api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cat > /tmp/Caddyfile <<'EOF'
+        {$$SAMURAI_DOMAIN} {
+          encode zstd gzip
+          reverse_proxy frontend:80
+        }
+        EOF
+        exec caddy run --config /tmp/Caddyfile --adapter caddyfile
+    environment:
+      SAMURAI_DOMAIN: ${SAMURAI_DOMAIN:-game.pcfinder.shop}
+    ports:
+      - "${SAMURAI_CADDY_HTTP_PORT:-80}:80"
+      - "${SAMURAI_CADDY_HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [frontend]
+    depends_on:
+      frontend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    name: ${SAMURAI_DATA_VOLUME:-samurai-sword-postgres-data}
+  db_credentials:
+    name: ${SAMURAI_CREDENTIALS_PREFIX:-samurai-sword}-db-credentials
+  app_credentials:
+    name: ${SAMURAI_CREDENTIALS_PREFIX:-samurai-sword}-app-credentials
+  caddy_data:
+    name: ${SAMURAI_CREDENTIALS_PREFIX:-samurai-sword}-caddy-data
+  caddy_config:
+    name: ${SAMURAI_CREDENTIALS_PREFIX:-samurai-sword}-caddy-config
+
+networks:
+  backend:
+    internal: true
+  frontend:
