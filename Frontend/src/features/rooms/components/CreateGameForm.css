@@ -40,3 +40,19 @@
   margin: 0;
   min-width: 0;
 }
+
+.create-game-form__controls .segmented {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 68px));
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.create-game-form__controls .segmented button {
+  width: 100%;
+}
+
+.create-game-form__controls :is(.player-count, .room-timer-field) legend {
+  margin: 0 0 8px;
+  padding: 0;
+}
