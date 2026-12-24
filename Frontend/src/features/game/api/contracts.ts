@@ -96,6 +96,8 @@ export interface ResourceEvent {
 
 export interface GameState {
   gameId: number;
+  actionSeconds?: number;
+  reactionSeconds?: number;
   stateVersion: number;
   stateChangedAt: string;
   snapshotAt: string;

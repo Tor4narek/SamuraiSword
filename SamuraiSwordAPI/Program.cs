@@ -132,7 +132,10 @@ api.MapGet("/games/by-code/{joinCode}", async (string joinCode, GameService game
 api.MapPost("/games", async (HttpContext http, CreateGameRequest body, GameService games, CancellationToken ct) =>
 {
     if (body.MaxPlayers is < 4 or > 7) throw new ArgumentException("maxPlayers must be between 4 and 7.");
-    return Results.Json(await games.CreateAsync(Actor(http), body.MaxPlayers, body.IsPrivate, ct), statusCode: 201);
+    if (body.ActionSeconds is < 1 or > 3600 || body.ReactionSeconds is < 1 or > 3600)
+        throw new ArgumentException("actionSeconds and reactionSeconds must be between 1 and 3600.");
+    return Results.Json(await games.CreateAsync(Actor(http), body.MaxPlayers, body.IsPrivate,
+        body.ActionSeconds, body.ReactionSeconds, ct), statusCode: 201);
 }).WithTags("Games");
 
 api.MapPost("/games/by-code/{joinCode}/join", async (string joinCode, HttpContext http, GameService games, CancellationToken ct) =>

@@ -58,6 +58,11 @@ export function LobbyPage({ id }: { id: number }) {
       ) : (
         <>
           <InviteCodePanel code={game.joinCode} />
+          {game.actionSeconds != null && game.reactionSeconds != null && (
+            <p className="field__hint">
+              Время на действие — {game.actionSeconds} с, на ответ — {game.reactionSeconds} с.
+            </p>
+          )}
           <section className="app-section">
             <h2>
               Игроки {game.playerCount}/{game.maxPlayers}

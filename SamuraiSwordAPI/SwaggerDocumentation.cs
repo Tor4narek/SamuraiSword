@@ -19,7 +19,7 @@ internal sealed class ApiContractDocumentFilter : IDocumentFilter
         ["GET /api/me/games"] = new("Получить свои партии", "Обязательно задайте status: waiting, active или finished. limit и offset необязательны. Например: ?status=active&limit=20&offset=0. Возвращает items, total, limit, offset. Для истории используйте finished; для продолжения — active; для своих лобби — waiting."),
         ["GET /api/games"] = new("Получить список игр", "status необязателен: по умолчанию waiting. Допустимы waiting, active, finished. limit по умолчанию 20, offset — 0. Возвращает items, total, limit, offset. Закрытые комнаты в общем списке отсутствуют. Для подключения выберите gameId ожидающей комнаты. Список доступен только с JWT."),
         ["GET /api/games/by-code/{joinCode}"] = new("Найти комнату по коду приглашения", "Введите шестисимвольный joinCode из ответа создания или состояния лобби. Пример ABC123 — образец, нужен реальный код. Сам поиск не присоединяет игрока. Для закрытой комнаты используйте POST /api/games/by-code/{joinCode}/join."),
-        ["POST /api/games"] = new("Создать комнату", "Введите maxPlayers от 4 до 7. Необязательный isPrivate=true скрывает комнату из общего списка и требует код для входа. Сервер генерирует gameId и joinCode. Ручной старт доступен хосту при 4+ участниках, при заполнении партия начинается автоматически. Если ответ потерян, сначала проверьте GET /api/me/games?status=waiting.", Examples(("Открытая на 4 игроков", """{"maxPlayers":4,"isPrivate":false}"""), ("Закрытая на 7 игроков", """{"maxPlayers":7,"isPrivate":true}"""))),
+        ["POST /api/games"] = new("Создать комнату", "Введите maxPlayers от 4 до 7. isPrivate=true скрывает комнату и требует код для входа. actionSeconds и reactionSeconds задают время действия и ответа в секундах от 1 до 3600. При отсутствии используются настройки сервера. Хост может начать при 4+ участниках, при заполнении партия начинается автоматически.", Examples(("Открытая на 4 игроков", """{"maxPlayers":4,"isPrivate":false,"actionSeconds":60,"reactionSeconds":20}"""), ("Закрытая на 7 игроков", """{"maxPlayers":7,"isPrivate":true,"actionSeconds":90,"reactionSeconds":30}"""))),
         ["POST /api/games/by-code/{joinCode}/join"] = new("Войти по коду приглашения", "Укажите шестисимвольный код ожидающей комнаты. Тело не отправляйте. Работает для открытых и закрытых комнат. Требуется JWT."),
         ["POST /api/games/{gameId}/join"] = new("Войти в ожидающую комнату", "Укажите реальный gameId из списка или поиска по коду. Тело не отправляйте. Нужна ожидающая комната со свободным местом. При заполнении автоматически начинается партия. После ответа читайте state и переходите в лобби или игру по status."),
         ["POST /api/games/{gameId}/start"] = new("Начать игру как хост", "Только хост ожидающей комнаты, минимум 4 участника. Укажите gameId, тело не нужно. Сервер случайно раздаёт роли, персонажей и карты; первым ходит Сёгун. Затем запросите state. Другому участнику запуск недоступен."),
@@ -152,6 +152,7 @@ gameId/decisionId берутся с сервера. Для accept нельзя �
                             field.Maximum = "9007199254740991";
                         }
                         if (name is "maxPlayers") { field.Minimum = "4"; field.Maximum = "7"; }
+                        if (name is "actionSeconds" or "reactionSeconds") { field.Minimum = "1"; field.Maximum = "3600"; }
                     }
                 }
                 // Nullable fields are conditional, not required for every action/decision.
@@ -177,6 +178,9 @@ gameId/decisionId берутся с сервера. Для accept нельзя �
         ["name"] = "Отображаемое имя, 1–30 символов.",
         ["password"] = "Пароль. При регистрации 8–128 символов; при входе ваш существующий пароль.",
         ["maxPlayers"] = "Максимум участников: 4, 5, 6 или 7. При заполнении комнаты игра стартует автоматически.",
+        ["isPrivate"] = "Закрытая комната скрыта из общего списка. Для входа нужен код приглашения.",
+        ["actionSeconds"] = "Время на следующее действие игрока в секундах, 1–3600. По умолчанию берётся из настроек сервера.",
+        ["reactionSeconds"] = "Время на ответ на эффект в секундах, 1–3600. По умолчанию берётся из настроек сервера.",
         ["cardInstanceId"] = "ID экземпляра своей карты из state.me.hand[].cardInstanceId. Не cardId. Карта должна соответствовать типу операции.",
         ["targetPlayerId"] = "ID другого участника из state.players[].playerId. Не userId. Для rest/trick/geisha и оружия обязателен; для массовых действий не передаётся.",
         ["targetZone"] = "Только Гейша: hand — случайная карта руки; table — конкретное открытое свойство. Для других действий поле опускайте.",

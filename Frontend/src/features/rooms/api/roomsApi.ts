@@ -1,6 +1,6 @@
 import { request } from '../../../shared/api/httpClient';
 import type { Page } from '../../../shared/api/contracts';
-import type { Room } from '../contracts';
+import type { Room, RoomSettings } from '../contracts';
 
 export type RoomStatus = 'waiting' | 'active' | 'finished';
 
@@ -16,8 +16,7 @@ export const roomsApi = {
     request<{ status: string }>(`/games/by-code/${encodeURIComponent(code)}/join`, {
       method: 'POST',
     }),
-  create: (maxPlayers: 4 | 5 | 6 | 7, isPrivate = false) =>
-    request<Room>('/games', { method: 'POST', body: { maxPlayers, isPrivate } }),
+  create: (settings: RoomSettings) => request<Room>('/games', { method: 'POST', body: settings }),
   start: (gameId: number) => request(`/games/${gameId}/start`, { method: 'POST' }),
   leave: (gameId: number) => request(`/games/${gameId}/players/me`, { method: 'DELETE' }),
 };

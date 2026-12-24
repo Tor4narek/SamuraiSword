@@ -4,31 +4,42 @@ import { Message } from '../../../app/shared/Feedback';
 import { CreateGameForm } from './CreateGameForm';
 import { roomsApi } from '../api/roomsApi';
 import { navigate, useCommand } from '../../../app/runtime';
+import { gamesApi } from '../../game/api/gameApi';
+import type { RoomSettings } from '../contracts';
 
 export function CreateGameDialog() {
   const command = useCommand();
   const baseline = useRef<Set<number> | null>(null);
   const recovering = useRef(false);
+  const attemptedSettings = useRef<RoomSettings | null>(null);
 
-  const create = async (count: 4 | 5 | 6 | 7, isPrivate: boolean) => {
+  const create = async (settings: RoomSettings) => {
     const room = await command.run(async () => {
       const mine = await roomsApi.mine('waiting', 100, 0);
-      if (recovering.current && baseline.current) {
+      const previous = attemptedSettings.current;
+      if (recovering.current && baseline.current && previous) {
         const created = mine.items.find(
           (room) =>
             !baseline.current!.has(room.gameId) &&
-            room.maxPlayers === count &&
-            !!room.isPrivate === isPrivate,
+            room.maxPlayers === previous.maxPlayers &&
+            !!room.isPrivate === previous.isPrivate,
         );
         if (created) {
-          recovering.current = false;
-          return created;
+          const state = await gamesApi.state(created.gameId);
+          if (
+            state.actionSeconds === previous.actionSeconds &&
+            state.reactionSeconds === previous.reactionSeconds
+          ) {
+            recovering.current = false;
+            return created;
+          }
         }
       }
 
       baseline.current = new Set(mine.items.map((room) => room.gameId));
       recovering.current = true;
-      const result = await roomsApi.create(count, isPrivate);
+      attemptedSettings.current = settings;
+      const result = await roomsApi.create(settings);
       recovering.current = false;
       return result;
     });
@@ -47,7 +58,7 @@ export function CreateGameDialog() {
       <CreateGameForm
         showTitle={false}
         pending={command.busy}
-        onCreate={(count, isPrivate) => void create(count, isPrivate)}
+        onCreate={(settings) => void create(settings)}
         onCancel={() => navigate('/games')}
       />
       {command.error && (

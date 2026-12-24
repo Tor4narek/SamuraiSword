@@ -18,9 +18,9 @@ public sealed class GameService(ProcedureRepository procedures, GameTimerSetting
         Required("game_api.list_games", ct, ProcedureRepository.Text(status), ProcedureRepository.Integer(limit), ProcedureRepository.Integer(offset));
     public Task<JsonElement?> FindByCodeAsync(string code, CancellationToken ct) =>
         procedures.CallAsync("game_api.find_game_by_code", ct, ProcedureRepository.Varchar(code));
-    public Task<JsonElement> CreateAsync(long userId, short maxPlayers, bool isPrivate, CancellationToken ct) =>
+    public Task<JsonElement> CreateAsync(long userId, short maxPlayers, bool isPrivate, int? actionSeconds, int? reactionSeconds, CancellationToken ct) =>
         Required("game_api.create_game", ct, ProcedureRepository.Bigint(userId), ProcedureRepository.Smallint(maxPlayers),
-            ProcedureRepository.Integer(timers.ActionSeconds), ProcedureRepository.Integer(timers.ReactionSeconds),
+            ProcedureRepository.Integer(actionSeconds ?? timers.ActionSeconds), ProcedureRepository.Integer(reactionSeconds ?? timers.ReactionSeconds),
             ProcedureRepository.Boolean(isPrivate));
     public Task<JsonElement> JoinAsync(long gameId, long userId, CancellationToken ct) =>
         Required("game_api.join_game", ct, ProcedureRepository.Bigint(gameId), ProcedureRepository.Bigint(userId),

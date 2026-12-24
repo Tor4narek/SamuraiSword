@@ -4,7 +4,7 @@ from integration_api import request, expect
 spec = expect(200, request('GET', '/swagger/v1/swagger.json'))
 operations = [(path, method, operation) for path, item in spec['paths'].items()
               for method, operation in item.items() if method in ['get', 'post', 'delete']]
-assert len(operations) == 19
+assert len(operations) == 20
 for path, method, operation in operations:
     assert operation.get('summary'), (method, path)
     assert len(operation.get('description', '')) > 80, (method, path)
@@ -38,4 +38,4 @@ assert schemas['DecisionRequest']['required'] == ['choice']
 assert set(schemas['WeaponRequest']['required']) == {'cardInstanceId', 'targetPlayerId'}
 for schema in ['ActionRequest', 'DecisionRequest', 'WeaponRequest', 'RegisterRequest', 'LoginRequest', 'CreateGameRequest', 'PropertyRequest', 'DiscardRequest']:
     assert all(field.get('description') for field in schemas[schema]['properties'].values()), schema
-print('PASS: 19 operations, parameter descriptions/examples, 7 action bodies, 3 decision bodies, field documentation, conditional required fields, status codes, anonymous auth')
+print('PASS: 20 operations, parameter descriptions/examples, 7 action bodies, 3 decision bodies, field documentation, conditional required fields, status codes, anonymous auth')
