@@ -1,3 +1,4 @@
+import { artwork } from './artwork.generated';
 import type { GameCardFaceProps } from './components/GameCardFace';
 export type CatalogCard = GameCardFaceProps & { code: string; supported: boolean };
 export const cardCatalog: CatalogCard[] = [
@@ -7,7 +8,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'character',
     supported: true,
     detail: '−1 рана от оружия, минимум 1.',
-    image: '/artwork/gintiyo.png',
+    image: artwork.gintiyo,
     statistics: [
       {
         icon: 'resilience',
@@ -22,7 +23,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'character',
     supported: true,
     detail: 'Игнорирует ограничение сложности при атаке оружием.',
-    image: '/artwork/kojiro.png',
+    image: artwork.kojiro,
     statistics: [
       {
         icon: 'resilience',
@@ -37,7 +38,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'character',
     supported: true,
     detail: 'Наносит на 1 рану больше при попадании оружием.',
-    image: '/artwork/musashi.png',
+    image: artwork.musashi,
     statistics: [
       {
         icon: 'resilience',
@@ -52,7 +53,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'character',
     supported: true,
     detail: 'Сложность атаки на него увеличена на 1.',
-    image: '/artwork/benkei.png',
+    image: artwork.benkei,
     statistics: [
       {
         icon: 'resilience',
@@ -67,7 +68,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'character',
     supported: true,
     detail: 'Добирает 3 карты вместо 2 в начале хода.',
-    image: '/artwork/hideyoshi.png',
+    image: artwork.hideyoshi,
     statistics: [
       {
         icon: 'resilience',
@@ -82,7 +83,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'character',
     supported: true,
     detail: 'Добирает 1 карту после успешного попадания оружием.',
-    image: '/artwork/tomoe.png',
+    image: artwork.tomoe,
     statistics: [
       {
         icon: 'resilience',
@@ -97,7 +98,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'character',
     supported: false,
     detail: 'Персонаж дополнительного набора.',
-    image: '/artwork/chiyome.png',
+    image: artwork.chiyome,
     statistics: [],
   },
   {
@@ -106,7 +107,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: true,
     detail: 'Наносит 2 раны. Максимальная сложность — 2.',
-    image: '/artwork/bo.png',
+    image: artwork.bo,
     statistics: [
       {
         icon: 'range',
@@ -126,7 +127,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: false,
     detail: 'Оружие дополнительного набора.',
-    image: '/artwork/bokken.png',
+    image: artwork.bokken,
     statistics: [],
   },
   {
@@ -135,7 +136,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: false,
     detail: 'Оружие дополнительного набора.',
-    image: '/artwork/kanabo.png',
+    image: artwork.kanabo,
     statistics: [],
   },
   {
@@ -144,7 +145,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: false,
     detail: 'Оружие дополнительного набора.',
-    image: '/artwork/kiseru.png',
+    image: artwork.kiseru,
     statistics: [],
   },
   {
@@ -153,7 +154,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: false,
     detail: 'Оружие дополнительного набора.',
-    image: '/artwork/kusarigama.png',
+    image: artwork.kusarigama,
     statistics: [],
   },
   {
@@ -162,7 +163,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: false,
     detail: 'Оружие дополнительного набора.',
-    image: '/artwork/nagamaki.png',
+    image: artwork.nagamaki,
     statistics: [],
   },
   {
@@ -171,7 +172,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: true,
     detail: 'Наносит 2 раны. Максимальная сложность — 4.',
-    image: '/artwork/naginata.png',
+    image: artwork.naginata,
     statistics: [
       {
         icon: 'range',
@@ -191,7 +192,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: true,
     detail: 'Наносит 3 раны. Максимальная сложность — 3.',
-    image: '/artwork/nodachi.png',
+    image: artwork.nodachi,
     statistics: [
       {
         icon: 'range',
@@ -211,7 +212,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: true,
     detail: 'Наносит 2 раны. Максимальная сложность — 3.',
-    image: '/artwork/daikyu.png',
+    image: artwork.daikyu,
     statistics: [
       {
         icon: 'range',
@@ -231,7 +232,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: false,
     detail: 'Оружие дополнительного набора.',
-    image: '/artwork/katana.png',
+    image: artwork.katana,
     statistics: [],
   },
   {
@@ -240,7 +241,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: true,
     detail: 'Наносит 1 рану. Максимальная сложность — 1.',
-    image: '/artwork/shuriken.png',
+    image: artwork.shuriken,
     statistics: [
       {
         icon: 'range',
@@ -260,7 +261,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: false,
     detail: 'Оружие дополнительного набора.',
-    image: '/artwork/tanegashima.png',
+    image: artwork.tanegashima,
     statistics: [],
   },
   {
@@ -269,7 +270,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'weapon',
     supported: true,
     detail: 'Наносит 1 рану. Максимальная сложность — 2.',
-    image: '/artwork/wakizashi.png',
+    image: artwork.wakizashi,
     statistics: [
       {
         icon: 'range',
@@ -289,7 +290,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'property',
     supported: true,
     detail: 'Каждая копия добавляет 1 рану оружию.',
-    image: '/artwork/fast_draw.png',
+    image: artwork.fast_draw,
     statistics: [
       {
         icon: 'damage',
@@ -304,7 +305,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'property',
     supported: true,
     detail: 'Каждая копия позволяет разыграть ещё 1 оружие за ход.',
-    image: '/artwork/focus.png',
+    image: artwork.focus,
     statistics: [
       {
         icon: 'extra-weapon',
@@ -318,7 +319,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'property',
     supported: false,
     detail: 'Свойство дополнительного набора.',
-    image: '/artwork/bushido.png',
+    image: artwork.bushido,
     statistics: [],
   },
   {
@@ -327,7 +328,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'property',
     supported: true,
     detail: 'Каждая копия увеличивает сложность атаки на владельца на 1.',
-    image: '/artwork/armor.png',
+    image: artwork.armor,
     statistics: [
       {
         icon: 'range',
@@ -342,7 +343,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'action',
     supported: false,
     detail: 'Действие дополнительного набора.',
-    image: '/artwork/daimyo.png',
+    image: artwork.daimyo,
     statistics: [],
   },
   {
@@ -351,7 +352,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'action',
     supported: true,
     detail: 'Отменяет весь удар оружия или эффект Боевого клича. Используется в ответе на атаку.',
-    image: '/artwork/parry.png',
+    image: artwork.parry,
     statistics: [],
   },
   {
@@ -360,7 +361,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'action',
     supported: true,
     detail: 'Вы добираете 3 карты, все остальные игроки — по 1.',
-    image: '/artwork/tea_ceremony.png',
+    image: artwork.tea_ceremony,
     statistics: [],
   },
   {
@@ -369,7 +370,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'action',
     supported: true,
     detail: 'Заберите случайную карту из руки другого игрока.',
-    image: '/artwork/trick.png',
+    image: artwork.trick,
     statistics: [],
   },
   {
@@ -379,7 +380,7 @@ export const cardCatalog: CatalogCard[] = [
     supported: true,
     detail:
       'Выберите другого игрока и сбросьте случайную карту из его руки или конкретное свойство со стола.',
-    image: '/artwork/geisha.png',
+    image: artwork.geisha,
     statistics: [],
   },
   {
@@ -388,7 +389,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'action',
     supported: true,
     detail: 'Полностью восстановите свою стойкость и выберите другого игрока: он доберёт 1 карту.',
-    image: '/artwork/rest.png',
+    image: artwork.rest,
     statistics: [
       {
         icon: 'recover',
@@ -402,7 +403,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'action',
     supported: true,
     detail: 'Каждый другой необескровленный игрок сбрасывает оружие или получает 1 рану.',
-    image: '/artwork/jujutsu.png',
+    image: artwork.jujutsu,
     statistics: [],
   },
   {
@@ -411,7 +412,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'action',
     supported: true,
     detail: 'Каждый другой необескровленный игрок играет Защиту или получает 1 рану.',
-    image: '/artwork/battle_cry.png',
+    image: artwork.battle_cry,
     statistics: [],
   },
   {
@@ -420,7 +421,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'role',
     supported: true,
     detail: 'Команда Сёгуна. Роль скрыта от других игроков до результата.',
-    image: '/artwork/samurai.png',
+    image: artwork.samurai,
     statistics: [],
   },
   {
@@ -429,7 +430,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'role',
     supported: true,
     detail: 'Команда ниндзя. Роль скрыта от других игроков до результата.',
-    image: '/artwork/ninja.png',
+    image: artwork.ninja,
     statistics: [],
   },
   {
@@ -438,7 +439,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'role',
     supported: true,
     detail: 'Играет за свою команду. Роль скрыта от других игроков до результата.',
-    image: '/artwork/ronin.png',
+    image: artwork.ronin,
     statistics: [],
   },
   {
@@ -447,7 +448,7 @@ export const cardCatalog: CatalogCard[] = [
     kind: 'role',
     supported: true,
     detail: 'Открытая роль. Начинает игру и возглавляет команду самураев.',
-    image: '/artwork/shogun.png',
+    image: artwork.shogun,
     statistics: [],
   },
 ];

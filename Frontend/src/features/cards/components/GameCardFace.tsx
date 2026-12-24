@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { GameIcon, type GameIconName } from './GameIcon';
+import { artworkBlurs } from '../artwork.generated';
 
 export type GameCardKind = 'character' | 'role' | 'weapon' | 'action' | 'property';
 export type CardSize = 'hand' | 'seat' | 'preview';
@@ -37,6 +38,7 @@ export function GameCardFace({
   artPosition = '50% 50%',
   artScale = 1,
 }: GameCardFaceProps) {
+  const blurImage = artworkBlurs[image];
   return (
     <div
       className={`sword-card sword-card--${kind} sword-card--${size}${name.length > 11 ? ' sword-card--long-title' : ''}`}
@@ -49,12 +51,13 @@ export function GameCardFace({
           className="sword-card__foreground"
           src={image}
           alt=""
-          loading="lazy"
+          loading={size === 'preview' ? 'lazy' : 'eager'}
+          decoding="async"
           draggable={false}
         />
       </div>
-      <div className="sword-card__blur" aria-hidden="true">
-        <img src={image} alt="" loading="lazy" draggable={false} />
+      <div className={`sword-card__blur${blurImage ? ' sword-card__blur--optimized' : ''}`} aria-hidden="true">
+        <img src={blurImage ?? image} alt="" loading={size === 'preview' ? 'lazy' : 'eager'} decoding="async" draggable={false} />
       </div>
       <div className="sword-card__statistics">
         {statistics.map((stat, index) => (

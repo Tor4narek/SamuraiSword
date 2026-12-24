@@ -12,6 +12,7 @@ import { Loading } from '../../app/shared/Feedback';
 import { Failure } from '../../app/shared/Feedback';
 import { PageLayout } from '../../app/layout/PageLayout';
 import { GameOnboarding } from '../../features/game/components/GameOnboarding';
+import { artwork } from '../../features/cards/artwork.generated';
 import { hasSeenOnboarding, markOnboardingSeen } from '../../features/game/model/onboarding';
 
 export function LobbyPage({ id }: { id: number }) {
@@ -24,6 +25,12 @@ export function LobbyPage({ id }: { id: number }) {
     else if (state.data?.status === 'finished') navigate(`/games/${id}/result`, true);
   }, [id, state.data?.status]);
   const userId = session.user?.id;
+  useEffect(() => {
+    if (state.data?.status !== 'waiting') return;
+    const board = new Image();
+    board.fetchPriority = 'low';
+    board.src = artwork.courtyard;
+  }, [state.data?.status]);
   useEffect(() => {
     if (state.data?.status === 'waiting' && userId != null && !hasSeenOnboarding(userId)) {
       setGuide(true);

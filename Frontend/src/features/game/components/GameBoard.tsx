@@ -8,6 +8,7 @@ import type { Card, GameState } from '../api/contracts';
 import { Button, IconButton } from '../../../shared/ui/index';
 import { AppLogo } from '../../../app/layout/AppLogo';
 import { GameCardFace } from '../../cards/components/GameCardFace';
+import { artwork } from '../../cards/artwork.generated';
 import { BoardTargetPicker, type BoardPlayer } from './BoardTargetPicker';
 import { useCardHint } from './CardHint';
 import { cardFace, targetReason } from '../model/selectors';
@@ -228,7 +229,7 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
           data-player-count={players.length}
           style={{ zoom: scale, '--table-scale': scale } as CSSProperties}
         >
-          <img className="target-board__background" src="/artwork/courtyard.png" alt="" />
+          <img className="target-board__background" src={artwork.courtyard} alt="" fetchPriority="high" decoding="async" />
           <div className="target-board__vignette" />
           <header className="target-board__header">
             <AppLogo />

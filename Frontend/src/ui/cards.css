@@ -1746,6 +1746,9 @@ button.tableau-card {
   filter: blur(3px);
   pointer-events: none;
 }
+.sword-card__blur--optimized > img {
+  filter: none;
+}
 
 /* Blue properties are placed openly beside the player's character. */
 .is-property-dragging .board-seat--self .board-seat__select {
