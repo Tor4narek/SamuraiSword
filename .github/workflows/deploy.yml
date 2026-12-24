@@ -30,6 +30,7 @@ jobs:
 
       - name: Build and verify the full stack
         env:
+          COMPOSE_PROFILES: legacy-edge
           SAMURAI_HTTP_PORT: "18088"
           SAMURAI_DOMAIN: "http://localhost"
           SAMURAI_CADDY_HTTP_PORT: "18080"
@@ -38,8 +39,9 @@ jobs:
           SAMURAI_CREDENTIALS_PREFIX: samurai-ci-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
+          docker network create edge
           compose=(docker compose --project-name "samurai-ci-${GITHUB_RUN_ID}" -f deploy/compose.yml)
-          trap '"${compose[@]}" down --volumes --remove-orphans' EXIT
+          trap '"${compose[@]}" down --volumes --remove-orphans; docker network rm edge' EXIT
           # Portainer can pull before deploying. Build-only services must be skipped.
           "${compose[@]}" pull --quiet
           "${compose[@]}" up --build --detach

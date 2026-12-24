@@ -131,7 +131,10 @@ services:
       com.samuraisword.revision: "__REVISION__"
     ports:
       - "${SAMURAI_HTTP_PORT:-8088}:80"
-    networks: [frontend]
+    networks:
+      frontend: {}
+      edge:
+        aliases: [samurai-frontend]
     depends_on:
       api:
         condition: service_started
@@ -143,6 +146,7 @@ services:
     restart: unless-stopped
 
   caddy:
+    profiles: [legacy-edge]
     image: caddy:2-alpine
     entrypoint: ["/bin/sh", "-ec"]
     command:
@@ -184,3 +188,6 @@ networks:
   backend:
     internal: true
   frontend:
+  edge:
+    external: true
+    name: edge
