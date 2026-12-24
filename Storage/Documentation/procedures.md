@@ -113,4 +113,4 @@
 - Внутренние игровые процедуры PostgreSQL: **47**.
 - Всего SQL-процедур: **66**.
 
-Кроме 66 процедур, в базе есть 3 функции: `game_internal.require_player`, `game_internal.current_turn_id` и `game_internal.build_scores`. Их определения и комментарии также приведены в [current_procedures.sql](current_procedures.sql).
+Актуальные определения всех процедур и функций, включая перегрузки, приведены в [current_procedures.sql](current_procedures.sql). В частности, `game_internal.build_scores` считает базовые очки, а `game_internal.build_final_scores` применяет штраф команды, переданный при завершении партии.

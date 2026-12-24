@@ -1,7 +1,7 @@
 -- Текущие определения, выгруженные из PostgreSQL через pg_get_functiondef.
 -- Справочный снимок: не подключать как миграцию и не редактировать вручную.
 -- Обновить: python Storage/Documentation/export_current_procedures.py
--- Всего: 71 процедур, 10 функции.
+-- Всего: 72 процедур, 11 функции.
 
 -- ===== auth_api =====
 
@@ -264,11 +264,21 @@ DECLARE
   version bigint;
   private_room boolean;
   changed_at timestamptz;
+  response_seconds integer;
 BEGIN
   SELECT state_version,is_private,state_changed_at INTO version,private_room,changed_at
     FROM game_sessions
     WHERE id=p_game_id FOR SHARE;
   CALL game_internal.get_state_snapshot(p_game_id,p_actor_user_id,result);
+  IF result->'publicEffect'->>'status'='active' THEN
+    SELECT greatest(0,ceil(extract(epoch FROM deadline_at-CURRENT_TIMESTAMP)))::integer INTO response_seconds
+      FROM pending_decisions
+      WHERE game_id=p_game_id AND effect_id=(result->'publicEffect'->>'effectId')::bigint AND status='Active'
+      ORDER BY queue_position
+      LIMIT 1;
+    result:=jsonb_set(result,'{publicEffect,activeDecisionSecondsRemaining}',coalesce(to_jsonb(response_seconds),
+      'null'::jsonb));
+  END IF;
   result:=result || jsonb_build_object('stateVersion',version,'isPrivate',private_room, 'stateChangedAt',changed_at,
     'snapshotAt',clock_timestamp());
 END
@@ -1192,32 +1202,43 @@ BEGIN
 END
 $procedure$;
 
--- Назначение: Посчитать итоговые очки команд.
--- Как работает: Строит JSON со счётом ролей и команд с учётом множителей и бонусов.
+-- Назначение: Рассчитать окончательный результат.
+-- Как работает: Применяет штраф к переданной команде и определяет победителя с учётом правил ничьей.
+CREATE OR REPLACE FUNCTION game_internal.build_final_scores(p_game_id bigint, p_penalty_team text)
+RETURNS jsonb
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+WITH base AS (SELECT game_internal.build_scores(p_game_id) data), teams AS ( SELECT item->>'team' team,
+  (item->>'score')::integer - CASE WHEN item->>'team'=p_penalty_team THEN 3 ELSE 0 END score FROM base CROSS
+  JOIN LATERAL jsonb_array_elements(data->'teamScores') item ), winner AS ( SELECT team FROM teams ORDER BY score DESC,
+  CASE team WHEN 'ninja' THEN 0 WHEN 'shogun' THEN 1 ELSE 2 END LIMIT 1 ) SELECT data || jsonb_build_object( 'winnerTeam',(
+  SELECT team FROM winner), 'teamScores',(SELECT coalesce(jsonb_agg(jsonb_build_object('team',team,'score',score)
+  ORDER BY score DESC),'[]') FROM teams) )
+  FROM base
+$function$;
+
+-- Назначение: Посчитать очки без штрафа.
+-- Как работает: Строит JSON со счётом игроков и команд с учётом множителей.
 CREATE OR REPLACE FUNCTION game_internal.build_scores(p_game_id bigint)
 RETURNS jsonb
 LANGUAGE sql
 STABLE SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $function$
-WITH meta AS (SELECT count(*)::integer player_count FROM player_sessions WHERE game_id=p_game_id AND is_active),
-  players AS ( SELECT ps.id player_id,ps.user_id,u.name,ps.role,ps.role_variant,ps.honor_tokens, CASE
-  WHEN ps.role IN('Shogun','Samurai') THEN 'shogun' WHEN ps.role='Ninja' THEN 'ninja' ELSE 'ronin' END team, CASE ps.role
-  WHEN 'Shogun' THEN 1 WHEN 'Samurai' THEN CASE m.player_count WHEN 4 THEN 2 WHEN 6 THEN 2 ELSE 1 END WHEN 'Ninja' THEN CASE
-  WHEN m.player_count=4 AND ps.role_variant='large_star' THEN 2 ELSE 1 END WHEN 'Ronin' THEN CASE WHEN m.player_count=5
-  THEN 2 ELSE 3 END ELSE 1 END multiplier FROM player_sessions ps JOIN users u ON u.id=ps.user_id CROSS JOIN meta m
-  WHERE ps.game_id=p_game_id AND ps.is_active), scored AS (SELECT *,honor_tokens*multiplier score FROM players),
-  ally_penalty AS ( SELECT s1.team,-3 penalty FROM game_actions ga
-  JOIN scored s1 ON s1.player_id=(ga.payload->>'fromPlayerId')::bigint
-  JOIN scored s2 ON s2.player_id=(ga.payload->>'toPlayerId')::bigint WHERE ga.game_id=p_game_id AND ga.type='honor_transfer'
-  AND ga.payload->>'reason'='defeated' AND s1.honor_tokens=0 AND s1.team=s2.team ORDER BY ga.id DESC LIMIT 1), teams AS (
-  SELECT s.team,sum(s.score)::integer+coalesce(max(ap.penalty),0) score FROM scored s LEFT
-  JOIN ally_penalty ap ON ap.team=s.team GROUP BY s.team), winner AS (SELECT team FROM teams ORDER BY score DESC,CASE team
-  WHEN 'ninja' THEN 0 WHEN 'shogun' THEN 1 ELSE 2 END LIMIT 1) SELECT jsonb_build_object('winnerTeam',(SELECT team
-  FROM winner),'teamScores',(SELECT coalesce(jsonb_agg(jsonb_build_object('team',team,'score',score) ORDER BY score DESC),
-  '[]') FROM teams), 'players',(SELECT coalesce(jsonb_agg(jsonb_build_object('playerId',player_id,'userId',user_id,'name',
-  name,'role',lower(role),'roleMultiplier',multiplier,'honorTokens',honor_tokens,'score',score,'team',team)
-  ORDER BY player_id),'[]') FROM scored))
+WITH meta AS ( SELECT count(*)::integer n FROM player_sessions WHERE game_id=p_game_id AND is_active ), players AS (
+  SELECT ps.id player_id,ps.user_id,u.name,ps.role,ps.honor_tokens, CASE WHEN ps.role IN ('Shogun','Samurai') THEN 'shogun'
+  WHEN ps.role='Ninja' THEN 'ninja' ELSE 'ronin' END team, CASE ps.role WHEN 'Shogun' THEN 1 WHEN 'Samurai' THEN CASE
+  WHEN m.n IN (4,6) THEN 2 ELSE 1 END WHEN 'Ninja' THEN CASE WHEN m.n=4 AND ps.role_variant='large_star' THEN 2 ELSE 1 END
+  WHEN 'Ronin' THEN CASE WHEN m.n=5 THEN 2 ELSE 3 END ELSE 1 END multiplier FROM player_sessions ps
+  JOIN users u ON u.id=ps.user_id CROSS JOIN meta m WHERE ps.game_id=p_game_id AND ps.is_active ), scored AS ( SELECT *,
+  honor_tokens*multiplier score FROM players ), teams AS ( SELECT team,sum(score)::integer score FROM scored GROUP BY team ),
+  winner AS ( SELECT team FROM teams ORDER BY score DESC,CASE team WHEN 'ninja' THEN 0 WHEN 'shogun' THEN 1
+  ELSE 2 END LIMIT 1 ) SELECT jsonb_build_object( 'winnerTeam',(SELECT team FROM winner), 'teamScores',(
+  SELECT coalesce(jsonb_agg(jsonb_build_object('team',team,'score',score) ORDER BY score DESC),'[]') FROM teams), 'players',(
+  SELECT coalesce(jsonb_agg(jsonb_build_object('playerId',player_id,'userId',user_id,'name',name, 'role',lower(role),
+  'roleMultiplier',multiplier,'honorTokens',honor_tokens,'score',score,'team',team) ORDER BY player_id),'[]') FROM scored) )
 $function$;
 
 -- Назначение: Обновить версию партии.
@@ -1293,7 +1314,8 @@ SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $procedure$
 BEGIN
-  IF EXISTS(SELECT 1 FROM player_sessions WHERE game_id=p_game_id AND honor_tokens=0) THEN
+  IF EXISTS(SELECT 1 FROM game_sessions WHERE id=p_game_id AND status='Active') AND EXISTS(SELECT 1 FROM player_sessions
+    WHERE game_id=p_game_id AND honor_tokens=0) THEN
     CALL game_internal.finish_game(p_game_id,p_reason_code,CURRENT_TIMESTAMP);
   END IF;
 END
@@ -1640,10 +1662,30 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $procedure$
+BEGIN
+  CALL game_internal.finish_game(p_game_id,p_reason_code,p_finished_at,NULL);
+END
+$procedure$;
+
+-- Назначение: Завершить партию.
+-- Как работает: Фиксирует причину и время, раскрывает роли и сохраняет неизменяемый итоговый снимок.
+CREATE OR REPLACE PROCEDURE game_internal.finish_game(
+  IN p_game_id bigint,
+  IN p_reason_code text,
+  IN p_finished_at timestamp with time zone,
+  IN p_penalty_team text
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $procedure$
 DECLARE
   scores jsonb;
 BEGIN
-  scores:=game_internal.build_scores(p_game_id);
+  IF NOT EXISTS(SELECT 1 FROM game_sessions WHERE id=p_game_id AND status='Active') THEN
+    RETURN;
+  END IF;
+  scores:=game_internal.build_final_scores(p_game_id,p_penalty_team);
   INSERT INTO game_results(game_id,reason,winner_team,scores_json,finished_at)
     VALUES(p_game_id,p_reason_code,scores->>'winnerTeam',scores,p_finished_at) ON CONFLICT(game_id) DO NOTHING;
   UPDATE game_sessions
@@ -1654,10 +1696,10 @@ BEGIN
     WHERE game_id=p_game_id;
   UPDATE pending_effects
     SET status='Cancelled',resolved_at=p_finished_at
-    WHERE game_id=p_game_id AND status IN('Pending','Active');
+    WHERE game_id=p_game_id AND status IN ('Pending','Active');
   UPDATE pending_decisions
     SET status='Cancelled',resolved_at=p_finished_at
-    WHERE game_id=p_game_id AND status IN('Pending','Active');
+    WHERE game_id=p_game_id AND status IN ('Pending','Active');
 END
 $procedure$;
 
@@ -2282,22 +2324,32 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $procedure$
+DECLARE
+  remaining integer;
+  from_team text;
+  to_team text;
 BEGIN
   IF p_amount<=0 THEN
     RAISE EXCEPTION 'amount must be positive' USING ERRCODE='22023';
   END IF;
   UPDATE player_sessions
     SET honor_tokens=greatest(0,honor_tokens-p_amount)
-    WHERE id=p_from_player_id AND game_id=p_game_id;
-  IF p_to_player_id IS NOT NULL THEN
-    UPDATE player_sessions
-      SET honor_tokens=honor_tokens+p_amount
-      WHERE id=p_to_player_id AND game_id=p_game_id;
+    WHERE id=p_from_player_id AND game_id=p_game_id
+    RETURNING honor_tokens,CASE WHEN role IN ('Shogun','Samurai') THEN 'shogun' WHEN role='Ninja' THEN 'ninja'
+      ELSE 'ronin' END INTO remaining,from_team;
+  IF p_to_player_id IS NOT NULL THEN UPDATE player_sessions SET honor_tokens=honor_tokens+p_amount WHERE id=p_to_player_id
+    AND game_id=p_game_id RETURNING CASE WHEN role IN ('Shogun','Samurai') THEN 'shogun' WHEN role='Ninja' THEN
+    'ninja' ELSE 'ronin' END INTO to_team;
   END IF;
   INSERT INTO game_actions(game_id,player_id,type,payload)
-    VALUES(p_game_id,p_from_player_id,'honor_transfer',jsonb_build_object('fromPlayerId',p_from_player_id,'toPlayerId',
+    VALUES(p_game_id,p_from_player_id,'honor_transfer',jsonb_build_object('fromPlayerId',p_from_player_id, 'toPlayerId',
       p_to_player_id,'amount',p_amount,'reason',p_reason_code));
-  CALL game_internal.check_game_finished(p_game_id,p_from_player_id,'honor_depleted');
+  IF remaining=0 AND p_reason_code='defeated' AND p_from_player_id<>p_to_player_id AND from_team=to_team
+    AND from_team IN ('shogun','ninja') THEN
+    CALL game_internal.finish_game(p_game_id,'honor_depleted',CURRENT_TIMESTAMP,from_team);
+  ELSE
+    CALL game_internal.check_game_finished(p_game_id,p_from_player_id,'honor_depleted');
+  END IF;
 END
 $procedure$;
 

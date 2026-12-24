@@ -15,6 +15,7 @@ import { SettingsButton } from '../../../app/layout/SettingsButton';
 import { Link } from '../../../app/shared/Link';
 import { useRemote, useSeconds } from '../../../app/runtime';
 import { GameLog } from './GameLog';
+import { ResponseStatus } from './ResponseStatus';
 import { useCardSelection } from '../hooks/useCardSelection';
 import { useCardDrag } from '../hooks/useCardDrag';
 import { useGameActions } from '../hooks/useGameActions';
@@ -56,7 +57,11 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
   const hideCardHint = cardHint.hide;
   const scale = useBoardScale(viewport);
   const seconds = useSeconds(
-    game.requiresResponse ? game.decision?.secondsRemaining : game.turn?.actionSecondsRemaining,
+    game.status !== 'active'
+      ? null
+      : game.requiresResponse
+        ? game.decision?.secondsRemaining
+        : game.turn?.actionSecondsRemaining,
     remote.receivedAt,
   );
   const reload = remote.reload;
@@ -166,16 +171,19 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
   const drag = cardDrag.drag;
   const propertyDrag = drag?.card.type === 'property' && !game.requiresResponse;
   const table = useTableCards(game, selected);
-  const message = remote.busy
-    ? 'Сервер обрабатывает действие…'
-    : expired
-      ? 'Время истекло. Ожидаем решения сервера.'
-      : game.requiresResponse
-        ? `${game.decision!.sourcePlayerName}: ${cardFace({ effectCode: game.decision!.effectCode, name: game.decision!.cardName }).name}. ${game.decision!.allowedChoices.includes('discard_weapon') ? 'Ответьте оружием из руки' : 'Ответьте Защитой'} или примите удар.`
-        : discarding
-          ? `Выберите ровно ${cardCount(requiredDiscard, true)} для сброса. Выбрано ${discard.length}.`
-          : hint ||
-            `${ownTurn ? 'Ваш ход' : `Ход: ${activePlayer?.name ?? '—'}`} · ${phaseNames[game.turn?.phase ?? ''] ?? 'Ожидание'}${canPlay ? ' · Нажмите карту или перетащите её.' : ''}`;
+  const message =
+    game.status === 'finished'
+      ? 'Партия завершена. Переходим к результатам…'
+      : remote.busy
+        ? 'Сервер обрабатывает действие…'
+        : expired
+          ? 'Время истекло. Ожидаем решения сервера.'
+          : game.requiresResponse
+            ? `${game.decision!.sourcePlayerName}: ${cardFace({ effectCode: game.decision!.effectCode, name: game.decision!.cardName }).name}. ${game.decision!.allowedChoices.includes('discard_weapon') ? 'Ответьте оружием из руки' : 'Ответьте Защитой'} или примите удар.`
+            : discarding
+              ? `Выберите ровно ${cardCount(requiredDiscard, true)} для сброса. Выбрано ${discard.length}.`
+              : hint ||
+                `${ownTurn ? 'Ваш ход' : `Ход: ${activePlayer?.name ?? '—'}`} · ${phaseNames[game.turn?.phase ?? ''] ?? 'Ожидание'}${canPlay ? ' · Нажмите карту или перетащите её.' : ''}`;
   return (
     <section className="live-game">
       <div className="live-game__top">
@@ -307,17 +315,24 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
         </div>
       </div>
       <footer className="board-command-bar live-command-bar">
-        <span role="status">{message}</span>
+        <div className="live-command-bar__information">
+          <span role="status">{message}</span>
+          <ResponseStatus game={game} receivedAt={remote.receivedAt} />
+        </div>
         <div>
-          {seconds != null && (
-            <span
-              className={`game-countdown${seconds <= 15 ? ' is-urgent' : ''}`}
-              aria-label={`Осталось ${seconds} ${russianPlural(seconds, ['секунда', 'секунды', 'секунд'])}`}
-            >
-              {seconds} сек.
-            </span>
-          )}
-          {selected && (
+          {seconds != null &&
+            !(
+              game.publicEffect?.status === 'active' &&
+              game.publicEffect.activeDecisionSecondsRemaining != null
+            ) && (
+              <span
+                className={`game-countdown${seconds <= 15 ? ' is-urgent' : ''}`}
+                aria-label={`Осталось ${seconds} ${russianPlural(seconds, ['секунда', 'секунды', 'секунд'])}`}
+              >
+                {seconds} сек.
+              </span>
+            )}
+          {game.status === 'active' && selected && (
             <Button
               disabled={remote.busy}
               onClick={() => {
@@ -328,26 +343,29 @@ export function LiveBoard({ game, remote }: { game: GameState; remote: Remote })
               Отмена
             </Button>
           )}
-          {game.requiresResponse && game.decision?.allowedChoices.includes('accept') && (
-            <Button disabled={blocked} onClick={acceptDecision}>
-              Принять удар
-            </Button>
-          )}
-          {discarding ? (
-            <Button
-              variant="primary"
-              disabled={blocked || discard.length !== requiredDiscard}
-              onClick={() => discardCards(discard, requiredDiscard)}
-            >
-              Сбросить {requiredDiscard}
-            </Button>
-          ) : (
-            ownTurn && (
-              <Button variant="primary" disabled={!canPlay} onClick={endTurn}>
-                Завершить ход
+          {game.status === 'active' &&
+            game.requiresResponse &&
+            game.decision?.allowedChoices.includes('accept') && (
+              <Button disabled={blocked} onClick={acceptDecision}>
+                Принять удар
               </Button>
-            )
-          )}
+            )}
+          {game.status === 'active' &&
+            (discarding ? (
+              <Button
+                variant="primary"
+                disabled={blocked || discard.length !== requiredDiscard}
+                onClick={() => discardCards(discard, requiredDiscard)}
+              >
+                Сбросить {requiredDiscard}
+              </Button>
+            ) : (
+              ownTurn && (
+                <Button variant="primary" disabled={!canPlay} onClick={endTurn}>
+                  Завершить ход
+                </Button>
+              )
+            ))}
         </div>
       </footer>
       {selected && ['geisha', 'trick'].includes(selected.effectCode) && selectedTarget && (

@@ -1,5 +1,5 @@
 import { polling } from '../../app/config';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CircleHelp, RefreshCw } from 'lucide-react';
 import { IconButton } from '../../shared/ui/index';
 import { JoinByCodeForm } from '../../features/rooms/components/RoomForms';
@@ -15,7 +15,7 @@ import { RoomRow } from '../../features/rooms/components/RoomRow';
 import { LIMIT } from '../../features/rooms/components/RoomPager';
 import { Pager } from '../../features/rooms/components/RoomPager';
 import { GameOnboarding } from '../../features/game/components/GameOnboarding';
-import { hasSeenOnboarding, markOnboardingSeen } from '../../features/game/model/onboarding';
+import { markOnboardingSeen } from '../../features/game/model/onboarding';
 
 export function GamesPage() {
   return <GamesScreen />;
@@ -25,7 +25,6 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
   const session = useSession(),
     { initial: initialAuth, initialGamesConsumed, consumeInitialGames } = session;
   const [guideOpen, setGuideOpen] = useState(false);
-  const guideChecked = useRef(false);
   const [page, setPage] = useState(1),
     [changedPage, setChangedPage] = useState(false),
     [minePage, setMinePage] = useState(1),
@@ -63,17 +62,6 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
     },
     polling.listMs,
   );
-  useEffect(() => {
-    if (guideChecked.current || (!mine.data && !mine.error)) return;
-    guideChecked.current = true;
-    if (
-      mine.data &&
-      session.user &&
-      !hasSeenOnboarding(session.user.id) &&
-      !mine.data.active.items.length
-    )
-      setGuideOpen(true);
-  }, [mine.data, mine.error, session.user]);
   const myRooms = [...(mine.data?.waiting.items ?? []), ...(mine.data?.active.items ?? [])];
   const join = async (room: Room, byCode = false) => {
     const result = await command.run(() =>

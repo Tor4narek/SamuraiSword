@@ -12,7 +12,7 @@ import { Loading } from '../../app/shared/Feedback';
 import { Failure } from '../../app/shared/Feedback';
 import { PageLayout } from '../../app/layout/PageLayout';
 import { GameOnboarding } from '../../features/game/components/GameOnboarding';
-import { markOnboardingSeen } from '../../features/game/model/onboarding';
+import { hasSeenOnboarding, markOnboardingSeen } from '../../features/game/model/onboarding';
 
 export function LobbyPage({ id }: { id: number }) {
   const session = useSession(),
@@ -23,6 +23,12 @@ export function LobbyPage({ id }: { id: number }) {
     if (state.data?.status === 'active') navigate(`/games/${id}`, true);
     else if (state.data?.status === 'finished') navigate(`/games/${id}/result`, true);
   }, [id, state.data?.status]);
+  const userId = session.user?.id;
+  useEffect(() => {
+    if (state.data?.status === 'waiting' && userId != null && !hasSeenOnboarding(userId)) {
+      setGuide(true);
+    }
+  }, [id, state.data?.status, userId]);
   const game = state.data;
   return (
     <PageLayout

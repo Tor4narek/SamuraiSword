@@ -59,6 +59,7 @@ export interface PublicEffect {
   cardName: string;
   cardType: CardType;
   resolvedAt?: string | null;
+  activeDecisionSecondsRemaining?: number | null;
   decisions: {
     playerId: number;
     status: string;
