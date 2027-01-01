@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { createPortal } from 'react-dom';
 import { GameCardFace, type GameCardFaceProps } from '../../cards/components/GameCardFace';
 import { GameIcon } from '../../cards/components/GameIcon';
+import { Dialog } from '../../../shared/ui/Dialog';
 
 type InspectedCard = { id: string; element: HTMLButtonElement };
 type TableauProperty = { cardInstanceId: number; face: GameCardFaceProps };
@@ -13,6 +14,7 @@ export function PlayerTableau({
   resilience,
   self = false,
   inspectable = true,
+  layout = 'desktop',
 }: {
   character: GameCardFaceProps;
   properties?: readonly TableauProperty[];
@@ -21,6 +23,7 @@ export function PlayerTableau({
   resilience: number;
   self?: boolean;
   inspectable?: boolean;
+  layout?: 'desktop' | 'phone';
 }) {
   const [hovered, setHovered] = useState<InspectedCard | null>(null);
   const [position, setPosition] = useState({ left: 0, top: 0 });
@@ -38,6 +41,7 @@ export function PlayerTableau({
   if (role && !self) cards.push({ id: 'role', card: role });
   const active = inspectable ? hovered : null;
   const activeCard = cards.find((item) => item.id === active?.id)?.card;
+  const phone = layout === 'phone';
   const close = () => {
     setHovered(null);
   };
@@ -47,7 +51,7 @@ export function PlayerTableau({
     }
   }, [inspectable]);
   useLayoutEffect(() => {
-    if (!active) return;
+    if (!active || phone) return;
     const place = () => {
       const bounds = active.element.getBoundingClientRect();
       const tip = tooltipRef.current?.getBoundingClientRect();
@@ -73,7 +77,7 @@ export function PlayerTableau({
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
-  }, [active, activeCard?.detail]);
+  }, [active, activeCard?.detail, phone]);
   useEffect(() => {
     if (!active) return;
     const dismiss = (event: KeyboardEvent) => {
@@ -86,6 +90,83 @@ export function PlayerTableau({
       document.removeEventListener('keydown', dismiss);
     };
   }, [active]);
+  if (phone) {
+    const propertyGroups = new Map<
+      string,
+      { id: string; face: GameCardFaceProps; count: number }
+    >();
+    for (const property of properties) {
+      const group = propertyGroups.get(property.face.name);
+      if (group) group.count += 1;
+      else
+        propertyGroups.set(property.face.name, {
+          id: `property-${property.cardInstanceId}`,
+          face: property.face,
+          count: 1,
+        });
+    }
+    return (
+      <div className="phone-tableau">
+        <div className="phone-tableau__identity">
+          <div className="phone-tableau__portraits" aria-label="Персонаж и роль">
+            {[
+              { id: 'character', face: character },
+              ...(role ? [{ id: 'role', face: role }] : []),
+            ].map(({ id, face }) => (
+              <button
+                key={id}
+                type="button"
+                className={`controller-card phone-tableau__${id}`}
+                aria-label={`Описание: ${face.name}`}
+                onClick={(event) => setHovered({ id, element: event.currentTarget })}
+              >
+                <GameCardFace {...face} size="seat" />
+              </button>
+            ))}
+          </div>
+          <div className="phone-tableau__resources">
+            <span>
+              <GameIcon name="honor" label="Честь" /> <strong>{honor}</strong>
+            </span>
+            <span>
+              <GameIcon name="resilience" label="Стойкость" /> <strong>{resilience}</strong>
+            </span>
+          </div>
+        </div>
+        <section className="phone-tableau__properties" aria-label="Открытые свойства">
+          <h3>Свойства</h3>
+          {propertyGroups.size === 0 && <p>Пока нет</p>}
+          {Array.from(propertyGroups.values(), ({ id, face, count }) => (
+            <button
+              key={id}
+              type="button"
+              className="phone-tableau__property"
+              onClick={(event) => setHovered({ id, element: event.currentTarget })}
+            >
+              <span className="phone-tableau__thumbnail" aria-hidden="true">
+                <GameCardFace {...face} size="seat" />
+              </span>
+              <span>{face.name}</span>
+              {count > 1 && <strong>×{count}</strong>}
+            </button>
+          ))}
+        </section>
+        {activeCard && (
+          <Dialog
+            open
+            title={activeCard.name}
+            description={activeCard.detail ?? 'Описание пока недоступно.'}
+            onClose={close}
+            size="compact"
+          >
+            <div className="controller-preview">
+              <GameCardFace {...activeCard} size="hand" />
+            </div>
+          </Dialog>
+        )}
+      </div>
+    );
+  }
   return (
     <div
       className={`player-tableau${self ? ' player-tableau--self' : ''}`}

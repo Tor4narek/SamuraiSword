@@ -14,6 +14,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     [password, setPassword] = useState(''),
     [repeat, setRepeat] = useState(''),
     [validation, setValidation] = useState('');
+  const returnTo = new URLSearchParams(location.search).get('returnTo');
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setValidation('');
@@ -30,7 +31,6 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     );
     if (result) {
       session.login(result);
-      const returnTo = new URLSearchParams(location.search).get('returnTo');
       navigate(
         returnTo && /^\/(games|history|profile)(\/|$)/.test(returnTo) ? returnTo : '/games',
         true,
@@ -98,7 +98,10 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         </form>
         <p className="auth-switch">
           {register ? 'Уже есть аккаунт? ' : 'Ещё нет аккаунта? '}
-          <Link className="text-link" to={register ? '/login' : '/register'}>
+          <Link
+            className="text-link"
+            to={`${register ? '/login' : '/register'}${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`}
+          >
             {register ? 'Войти' : 'Зарегистрироваться'}
           </Link>
         </p>

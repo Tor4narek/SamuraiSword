@@ -22,6 +22,7 @@ export function CreateGameDialog() {
           (room) =>
             !baseline.current!.has(room.gameId) &&
             room.maxPlayers === previous.maxPlayers &&
+            (room.mode ?? 'classic') === (previous.mode ?? 'classic') &&
             !!room.isPrivate === previous.isPrivate,
         );
         if (created) {
@@ -44,7 +45,7 @@ export function CreateGameDialog() {
       return result;
     });
 
-    if (room) navigate(`/games/${room.gameId}/lobby`);
+    if (room) navigate(`/games/${room.gameId}/${room.mode === 'shared_table' ? 'table' : 'lobby'}`);
   };
 
   return (

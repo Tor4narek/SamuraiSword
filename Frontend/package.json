@@ -16,6 +16,7 @@
   "dependencies": {
     "@vitejs/plugin-react": "6.3.0",
     "lucide-react": "0.468.0",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "vite": "8.3.8"
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@testing-library/react": "16.3.3",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "10.16.0",

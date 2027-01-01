@@ -1,6 +1,7 @@
-import type { GameStatus, Role } from '../game/api/contracts';
+import type { GameMode, GameStatus, Role } from '../game/api/contracts';
 
 export interface RoomSettings {
+  mode?: GameMode;
   maxPlayers: 4 | 5 | 6 | 7;
   isPrivate: boolean;
   actionSeconds: number;
@@ -8,6 +9,7 @@ export interface RoomSettings {
 }
 
 export interface Room {
+  mode?: GameMode;
   gameId: number;
   joinCode: string;
   status: GameStatus;
@@ -23,4 +25,10 @@ export interface Room {
   finishedAt?: string;
   myRole?: Role;
   winnerTeam?: string;
+}
+
+export interface JoinedRoom {
+  gameId: number;
+  status: GameStatus;
+  mode?: GameMode;
 }

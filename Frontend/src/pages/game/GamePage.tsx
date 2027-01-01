@@ -45,7 +45,8 @@ export function GamePage({ id }: { id: number }) {
   useEffect(() => {
     const previous = priorStatus.current;
     priorStatus.current = game?.status ?? null;
-    if (game?.status === 'waiting') navigate(`/games/${id}/lobby`, true);
+    if (game?.mode === 'shared_table') navigate(`/games/${id}/controller`, true);
+    else if (game?.status === 'waiting') navigate(`/games/${id}/lobby`, true);
     else if (game?.status === 'finished') {
       const timer = setTimeout(
         () => navigate(`/games/${id}/result`, true),
@@ -53,7 +54,7 @@ export function GamePage({ id }: { id: number }) {
       );
       return () => clearTimeout(timer);
     }
-  }, [id, game?.status]);
+  }, [id, game?.mode, game?.status]);
 
   if (!game) {
     return (
@@ -69,5 +70,9 @@ export function GamePage({ id }: { id: number }) {
       </main>
     );
 
-  return <LiveBoard key={id} game={game} remote={remote} />;
+  return game.mode === 'shared_table' ? (
+    <Loading />
+  ) : (
+    <LiveBoard key={id} game={game} remote={remote} />
+  );
 }

@@ -40,10 +40,12 @@ public sealed class SamuraiSwordDbContext(DbContextOptions<SamuraiSwordDbContext
                 t.HasCheckConstraint("ck_game_sessions_capacity", "max_players BETWEEN 4 AND 7");
                 t.HasCheckConstraint("ck_game_sessions_player_count", "player_count BETWEEN 0 AND max_players");
                 t.HasCheckConstraint("ck_game_sessions_durations", "turn_duration_seconds > 0 AND reaction_duration_seconds > 0");
+                t.HasCheckConstraint("ck_game_sessions_mode", "mode IN ('classic', 'shared_table')");
             });
             entity.HasKey(x => x.Id);
             entity.Property(x => x.JoinCode).HasMaxLength(6).IsFixedLength();
             entity.Property(x => x.IsPrivate).HasDefaultValue(false);
+            entity.Property(x => x.Mode).HasMaxLength(20).HasDefaultValue("classic");
             entity.Property(x => x.StateVersion).HasDefaultValue(0L);
             entity.Property(x => x.StateChangedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
@@ -88,6 +90,7 @@ public sealed class SamuraiSwordDbContext(DbContextOptions<SamuraiSwordDbContext
             entity.Property(x => x.RoleVariant).HasMaxLength(30);
             entity.Property(x => x.HonorTokens).HasDefaultValue((short)4);
             entity.Property(x => x.IsActive).HasDefaultValue(true);
+            entity.Property(x => x.ControllerReady).HasDefaultValue(false);
             entity.Property(x => x.JoinedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.HasIndex(x => new { x.GameId, x.UserId }).IsUnique();
             entity.HasIndex(x => new { x.GameId, x.SeatPosition }).IsUnique();

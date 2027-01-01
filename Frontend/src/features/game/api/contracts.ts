@@ -1,4 +1,5 @@
 export type GameStatus = 'waiting' | 'active' | 'finished' | 'cancelled';
+export type GameMode = 'classic' | 'shared_table';
 
 export type CardType = 'weapon' | 'action' | 'property';
 
@@ -96,6 +97,8 @@ export interface ResourceEvent {
 
 export interface GameState {
   gameId: number;
+  mode?: GameMode;
+  controllerReady?: boolean;
   actionSeconds?: number;
   reactionSeconds?: number;
   stateVersion: number;

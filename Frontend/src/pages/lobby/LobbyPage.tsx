@@ -21,16 +21,17 @@ export function LobbyPage({ id }: { id: number }) {
     [leave, setLeave] = useState(false),
     [guide, setGuide] = useState(false);
   useEffect(() => {
-    if (state.data?.status === 'active') navigate(`/games/${id}`, true);
+    if (state.data?.mode === 'shared_table') navigate(`/games/${id}/controller`, true);
+    else if (state.data?.status === 'active') navigate(`/games/${id}`, true);
     else if (state.data?.status === 'finished') navigate(`/games/${id}/result`, true);
-  }, [id, state.data?.status]);
+  }, [id, state.data?.mode, state.data?.status]);
   const userId = session.user?.id;
   useEffect(() => {
-    if (state.data?.status !== 'waiting') return;
+    if (state.data?.mode === 'shared_table' || state.data?.status !== 'waiting') return;
     const board = new Image();
     board.fetchPriority = 'low';
     board.src = artwork.courtyard;
-  }, [state.data?.status]);
+  }, [state.data?.mode, state.data?.status]);
   useEffect(() => {
     if (state.data?.status === 'waiting' && userId != null && !hasSeenOnboarding(userId)) {
       setGuide(true);

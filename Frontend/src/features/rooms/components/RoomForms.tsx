@@ -88,10 +88,12 @@ export function JoinByCodeForm({
   onFind,
   loading = false,
   initialCode = '',
+  submitLabel = 'Найти игру',
 }: {
   onFind: (code: string) => void;
   loading?: boolean;
   initialCode?: string;
+  submitLabel?: string;
 }) {
   const [code, setCode] = useState(initialCode.toUpperCase().slice(0, 6));
   const [error, setError] = useState('');
@@ -121,7 +123,7 @@ export function JoinByCodeForm({
       />
       <div className="join-code-form__action">
         <Button type="submit" variant="primary" icon={Search} disabled={loading}>
-          {loading ? 'Ищем…' : 'Найти игру'}
+          {loading ? 'Подождите…' : submitLabel}
         </Button>
       </div>
     </form>

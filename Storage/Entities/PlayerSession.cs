@@ -16,6 +16,7 @@ public sealed class PlayerSession
     public bool IsRevealed { get; set; }
     public bool IsReacted { get; set; }
     public bool IsActive { get; set; }
+    public bool ControllerReady { get; set; }
     public DateTimeOffset JoinedAt { get; set; }
     public GameSession Game { get; set; } = null!;
     public User User { get; set; } = null!;

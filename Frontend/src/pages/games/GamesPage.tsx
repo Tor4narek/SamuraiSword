@@ -11,6 +11,7 @@ import { Message } from '../../app/shared/Feedback';
 import { Loading } from '../../app/shared/Feedback';
 import { Failure } from '../../app/shared/Feedback';
 import { PageLayout } from '../../app/layout/PageLayout';
+import { Link } from '../../app/shared/Link';
 import { RoomRow } from '../../features/rooms/components/RoomRow';
 import { LIMIT } from '../../features/rooms/components/RoomPager';
 import { Pager } from '../../features/rooms/components/RoomPager';
@@ -67,7 +68,10 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
     const result = await command.run(() =>
       byCode ? roomsApi.joinByCode(room.joinCode) : roomsApi.join(room.gameId),
     );
-    if (result) navigate(`/games/${room.gameId}${result.status === 'active' ? '' : '/lobby'}`);
+    if (result)
+      navigate(
+        `/games/${room.gameId}${result.mode === 'shared_table' ? '/controller' : result.status === 'active' ? '' : '/lobby'}`,
+      );
     else {
       void rooms.reload();
       void mine.reload();
@@ -92,6 +96,9 @@ export function GamesScreen({ overlay }: { overlay?: ReactNode }) {
       }
     >
       <p className="app-subtitle">Найдите комнату по коду или присоединитесь к открытой партии.</p>
+      <Link className="text-link" to="/games/join">
+        Подключить телефон к общему столу
+      </Link>
       <JoinByCodeForm
         loading={command.busy}
         onFind={async (code) => {

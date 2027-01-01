@@ -44,17 +44,24 @@ export function roleFace(role: Role, variant?: string | null): GameCardFaceProps
   };
 }
 export const harmless = (player: Player) => player.resilience === 0 || player.handCount === 0;
+export function weaponDistance(game: GameState, target: Player): number | null {
+  const ranked = game.players
+    .filter((player) => !harmless(player))
+    .sort((a, b) => a.seatPosition - b.seatPosition);
+  const actor = ranked.findIndex((player) => player.playerId === game.me.playerId);
+  const other = ranked.findIndex((player) => player.playerId === target.playerId);
+  if (actor < 0 || other < 0) return null;
+  const distance = Math.abs(actor - other);
+  return Math.min(distance, ranked.length - distance);
+}
+
 export function targetReason(game: GameState, card: Card, target: Player): string | null {
   if (target.playerId === game.me.playerId) return 'Нельзя выбрать себя';
   if (card.type === 'weapon') {
     if (harmless(target)) return 'Обескровлен — недоступен для оружия';
     if (game.me.characterCode === 'kojiro') return null;
-    const ranked = game.players
-      .filter((p) => !harmless(p))
-      .sort((a, b) => a.seatPosition - b.seatPosition);
-    const actor = ranked.findIndex((p) => p.playerId === game.me.playerId),
-      other = ranked.findIndex((p) => p.playerId === target.playerId);
-    const distance = Math.min(Math.abs(actor - other), ranked.length - Math.abs(actor - other));
+    const distance = weaponDistance(game, target);
+    if (distance == null) return 'Оружие сейчас недоступно';
     const difficulty =
       distance +
       target.table.filter((c) => c.effectCode === 'armor').length +

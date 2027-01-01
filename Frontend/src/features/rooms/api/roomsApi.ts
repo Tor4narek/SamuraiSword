@@ -1,6 +1,6 @@
 import { request } from '../../../shared/api/httpClient';
 import type { Page } from '../../../shared/api/contracts';
-import type { Room, RoomSettings } from '../contracts';
+import type { JoinedRoom, Room, RoomSettings } from '../contracts';
 
 export type RoomStatus = 'waiting' | 'active' | 'finished';
 
@@ -10,10 +10,9 @@ export const roomsApi = {
   mine: (status: RoomStatus, limit: number, offset: number, signal?: AbortSignal) =>
     request<Page<Room>>(`/me/games?status=${status}&limit=${limit}&offset=${offset}`, { signal }),
   findByCode: (code: string) => request<Room>(`/games/by-code/${encodeURIComponent(code)}`),
-  join: (gameId: number) =>
-    request<{ status: string }>(`/games/${gameId}/join`, { method: 'POST' }),
+  join: (gameId: number) => request<JoinedRoom>(`/games/${gameId}/join`, { method: 'POST' }),
   joinByCode: (code: string) =>
-    request<{ status: string }>(`/games/by-code/${encodeURIComponent(code)}/join`, {
+    request<JoinedRoom>(`/games/by-code/${encodeURIComponent(code)}/join`, {
       method: 'POST',
     }),
   create: (settings: RoomSettings) => request<Room>('/games', { method: 'POST', body: settings }),

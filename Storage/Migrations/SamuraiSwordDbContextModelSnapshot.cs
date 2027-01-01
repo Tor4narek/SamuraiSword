@@ -540,6 +540,14 @@ namespace Storage.Migrations
                         .HasDefaultValue((short)7)
                         .HasColumnName("max_players");
 
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("classic")
+                        .HasColumnName("mode");
+
                     b.Property<short>("PlayerCount")
                         .HasColumnType("smallint")
                         .HasColumnName("player_count");
@@ -604,6 +612,8 @@ namespace Storage.Migrations
                             t.HasCheckConstraint("ck_game_sessions_capacity", "max_players BETWEEN 4 AND 7");
 
                             t.HasCheckConstraint("ck_game_sessions_durations", "turn_duration_seconds > 0 AND reaction_duration_seconds > 0");
+
+                            t.HasCheckConstraint("ck_game_sessions_mode", "mode IN ('classic', 'shared_table')");
 
                             t.HasCheckConstraint("ck_game_sessions_player_count", "player_count BETWEEN 0 AND max_players");
                         });
@@ -776,6 +786,12 @@ namespace Storage.Migrations
                     b.Property<long?>("CharacterId")
                         .HasColumnType("bigint")
                         .HasColumnName("character_id");
+
+                    b.Property<bool>("ControllerReady")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("controller_ready");
 
                     b.Property<long>("GameId")
                         .HasColumnType("bigint")

@@ -7,7 +7,9 @@ public sealed record RegisterRequest(string Login, string Name, string Password)
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record LoginRequest(string Login, string Password);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record CreateGameRequest(short MaxPlayers, bool IsPrivate = false, int? ActionSeconds = null, int? ReactionSeconds = null);
+public sealed record CreateGameRequest(short MaxPlayers, bool IsPrivate = false, int? ActionSeconds = null, int? ReactionSeconds = null, GameMode Mode = GameMode.Classic);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record ControllerReadyRequest(bool? Ready);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record WeaponRequest(long CardInstanceId, long TargetPlayerId);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -21,6 +23,7 @@ public sealed record DiscardRequest(long[] CardInstanceIds);
 
 // Public wire values for request bodies and game state. PostgreSQL keeps its own
 // storage enums; these describe only the HTTP contract.
+public enum GameMode { Classic, SharedTable }
 public enum CardTargetZone { Hand, Table }
 public enum DecisionChoice { Parry, Accept, DiscardWeapon }
 public enum PublicGameStatus { Waiting, Active, Finished, Cancelled }

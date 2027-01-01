@@ -16,6 +16,11 @@ const translations: Record<string, string> = {
   'Invalid target': 'Этого игрока нельзя выбрать целью.',
   'Decision unavailable': 'Время ответа истекло или решение уже принято.',
   'Game not found.': 'Игра не найдена.',
+  'Game not found': 'Комната не найдена. Проверьте код.',
+  'The room is full': 'В комнате уже заняты все места.',
+  'The game has already started': 'Партия уже началась. Войти могут только её участники.',
+  'Wait for all players to be ready': 'Дождитесь готовности всех участников.',
+  'Only the host can open the shared table': 'Общий стол может открыть только хост.',
 };
 export function errorText(error: unknown) {
   if (error instanceof ApiError) {

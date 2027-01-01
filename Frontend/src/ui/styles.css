@@ -621,6 +621,7 @@ p {
   inset: 0;
   z-index: 100;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   background: #0009;
   padding: 32px;
